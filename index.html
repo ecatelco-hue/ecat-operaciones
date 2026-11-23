@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ECAT OPERACIONES">
+<script>var ECAT_API = "https://script.google.com/macros/s/AKfycbzc5S5AMv_6Cwvrpvj-cdFoNeVx9lNtPQ0zapi15BC2JEx94-e_hjJej65Os8HEqjo/exec";</script>
+<meta name="theme-color" content="#0B4F9E">
+<title>ECAT OPERACIONES</title>
+<style>
+  :root { --azul:#0B4F9E; --azul2:#083B77; --oscuro:#0A2E5C; --tinta:#14213D; --gris:#5B6478; --gris2:#4A5468; --borde:#D5DCE6;
+          --fondo:#F2F5F9; --ok:#16794A; --okf:#E3F4EA; --mal:#B42318; --malf:#FDE7E5; --amb:#8A5200; --ambf:#FFF1DC; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--fondo); color:var(--tinta); font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
+  header { display:flex; align-items:center; gap:8px; padding:10px 14px; background:var(--azul); color:#fff; min-height:58px; position:sticky; top:0; z-index:5; }
+  header.urgente { background:var(--mal); }
+  header.gerencia { background:var(--oscuro); }
+  header b { display:block; font-size:17px; }
+  header small { display:block; font-size:12.5px; opacity:.92; }
+  header .tit { flex:1; min-width:0; }
+  header .tit b, header .tit small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  header img { height:36px; background:#fff; border-radius:6px; padding:2px 4px; }
+  .volver { color:#fff; background:none; border:0; font-size:30px; line-height:1; min-width:44px; min-height:44px; cursor:pointer; padding:0; }
+  main { max-width:640px; margin:0 auto; padding:14px 14px 90px; display:flex; flex-direction:column; gap:12px; }
+  .card { background:#fff; border:1px solid var(--borde); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .card h2 { margin:0; font-size:17px; }
+  .card.aviso-amb { background:#FFF8EC; border-color:#E2C48F; }
+  .card.aviso-mal { background:#FFF5F4; border-color:#E8B4AE; }
+  .card.aviso-ok { background:#F3FAF6; border-color:#9BD1B2; }
+  .muted { margin:0; font-size:13.5px; color:var(--gris); }
+  .sec-t { margin:8px 2px 0; font-size:12.5px; font-weight:700; color:var(--gris); text-transform:uppercase; letter-spacing:.04em; }
+  label.campo { display:flex; flex-direction:column; gap:5px; font-size:13.5px; font-weight:600; }
+  input[type=text], input[type=tel], input[type=email], input[type=password], input[type=date], input[type=number], select, textarea {
+    width:100%; min-height:46px; padding:10px 12px; border:1px solid #B9C3D1; border-radius:9px; font:16px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--tinta); background:#fff; }
+  textarea { min-height:80px; resize:vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible { outline:2px solid var(--azul); outline-offset:1px; }
+  .dos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .btn { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:0 16px; border-radius:10px; border:0;
+         background:var(--azul); color:#fff; font:600 16px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; cursor:pointer; text-decoration:none; text-align:center; }
+  .btn:hover { background:var(--azul2); }
+  .btn.sec { background:#fff; color:var(--azul); border:1.5px solid var(--azul); }
+  .btn.rojo { background:var(--mal); } .btn.rojo:hover { background:#912018; }
+  .btn.verde { background:var(--ok); }
+  .btn.chico { min-height:40px; font-size:14px; padding:0 12px; }
+  .btn:disabled { opacity:.55; cursor:default; }
+  .fila { display:flex; gap:8px; align-items:center; }
+  .fila > .btn { flex:1; }
+  .tarea { display:flex; align-items:center; gap:12px; min-height:62px; padding:11px 13px; background:#fff; border:1px solid var(--borde);
+           border-radius:12px; color:var(--tinta); text-align:left; width:100%; font:inherit; cursor:pointer; }
+  .tarea:hover { border-color:var(--azul); }
+  .tarea .tx { flex:1; min-width:0; }
+  .tarea b { display:block; font-size:15px; } .tarea small { display:block; font-size:12.5px; color:var(--gris); margin-top:2px; }
+  .tarea.destacada { border-color:#C9A36A; background:#FFFCF6; }
+  .tag { font-size:12px; font-weight:700; padding:4px 9px; border-radius:99px; white-space:nowrap; flex:none; }
+  .t-ok { background:var(--okf); color:var(--ok); } .t-pen { background:var(--ambf); color:var(--amb); } .t-mal { background:var(--malf); color:var(--mal); } .t-gr { background:#EEF1F5; color:var(--gris2); }
+  .sos { display:flex; align-items:center; justify-content:center; min-height:54px; border-radius:12px; background:var(--mal); color:#fff; font-weight:700; font-size:16px; border:0; cursor:pointer; width:100%; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chips button { min-height:42px; padding:0 13px; border-radius:99px; border:1.5px solid #B9C3D1; background:#fff; font:500 14px system-ui,sans-serif; color:var(--tinta); cursor:pointer; }
+  .chips button.on { background:var(--azul); border-color:var(--azul); color:#fff; }
+  .tabs { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:6px; }
+  .tabs button { min-height:44px; border-radius:9px; border:1.5px solid #B9C3D1; background:#fff; font:600 13px system-ui,sans-serif; color:var(--tinta); cursor:pointer; padding:0 4px; }
+  .tabs button.on { background:var(--azul); border-color:var(--azul); color:#fff; }
+  .item { display:flex; align-items:center; gap:8px; padding:9px 0; border-top:1px solid #EDF0F5; font-size:14.5px; }
+  .item > span { flex:1; }
+  .seg { display:flex; gap:5px; flex:none; }
+  .seg button { min-width:44px; min-height:42px; border-radius:8px; border:1.5px solid #B9C3D1; background:#fff; font:700 13px system-ui,sans-serif; color:var(--tinta); cursor:pointer; padding:0 6px; }
+  .seg button.si, .seg button.b { background:var(--ok); border-color:var(--ok); color:#fff; }
+  .seg button.no, .seg button.m { background:var(--mal); border-color:var(--mal); color:#fff; }
+  .seg button.na, .seg button.nt { background:var(--gris2); border-color:var(--gris2); color:#fff; }
+  .opc { display:flex; align-items:flex-start; gap:10px; padding:10px; border:1px solid var(--borde); border-radius:10px; background:#fff; text-align:left; font:inherit; color:inherit; cursor:pointer; width:100%; }
+  .opc.on { border-color:var(--azul); background:#F1F6FD; }
+  .opc b { display:block; font-size:14.5px; } .opc small { display:block; font-size:12.5px; color:var(--gris); margin-top:2px; }
+  .caja { width:24px; height:24px; border-radius:6px; border:2px solid #8A96A8; flex:none; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:15px; }
+  .opc.on .caja { background:var(--azul); border-color:var(--azul); }
+  .alto { display:inline-block; margin-top:5px; font-size:11.5px; font-weight:700; color:var(--amb); background:var(--ambf); padding:2px 8px; border-radius:99px; }
+  .foto { display:flex; align-items:center; gap:12px; padding:10px; border:1.5px dashed var(--azul); border-radius:10px; color:var(--azul); font-weight:600; font-size:14.5px; cursor:pointer; background:#fff; width:100%; font-family:inherit; }
+  .foto img { width:64px; height:64px; object-fit:cover; border-radius:8px; flex:none; }
+  .foto .ic { width:52px; height:52px; border-radius:50%; background:#E7EEF8; display:flex; align-items:center; justify-content:center; flex:none; }
+  .foto.ok { border-style:solid; border-color:#9BD1B2; background:#F3FAF6; color:var(--ok); }
+  .foto.mal { border-style:solid; border-color:#E8B4AE; background:#FFF5F4; color:var(--mal); }
+  .persona { display:flex; align-items:center; gap:10px; padding:10px; border:1px solid var(--borde); border-radius:10px; background:#fff; }
+  .persona .tx { flex:1; min-width:0; } .persona b { display:block; font-size:14px; } .persona small { display:block; font-size:12.5px; color:var(--gris); }
+  .firma-img { height:46px; max-width:140px; object-fit:contain; background:#fff; border:1px solid var(--borde); border-radius:6px; }
+  .modal { position:fixed; inset:0; background:rgba(10,20,40,.55); display:flex; align-items:flex-end; justify-content:center; z-index:20; }
+  .hoja { background:#fff; width:100%; max-width:640px; border-radius:16px 16px 0 0; padding:16px; display:flex; flex-direction:column; gap:10px; max-height:94vh; overflow:auto; }
+  canvas.lienzo { width:100%; height:200px; border:1.5px dashed #8A96A8; border-radius:10px; touch-action:none; background:#fff; }
+  #aviso { position:fixed; left:12px; right:12px; bottom:14px; max-width:600px; margin:0 auto; padding:12px 14px; border-radius:10px; background:var(--tinta);
+           color:#fff; font-size:14.5px; opacity:0; transform:translateY(20px); transition:.2s; pointer-events:none; z-index:30; }
+  #aviso.visible { opacity:1; transform:none; }
+  #aviso.mal { background:var(--mal); }
+  #carga { position:fixed; inset:0; background:rgba(255,255,255,.7); display:none; align-items:center; justify-content:center; z-index:25; font-weight:600; color:var(--azul); flex-direction:column; gap:10px; }
+  #carga.on { display:flex; }
+  .giro { width:38px; height:38px; border:4px solid #C9D6EA; border-top-color:var(--azul); border-radius:50%; animation:g 0.8s linear infinite; }
+  @keyframes g { to { transform:rotate(360deg); } }
+  .k { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .k div { background:#fff; border:1px solid var(--borde); border-radius:10px; padding:10px 6px; text-align:center; }
+  .k b { display:block; font-size:22px; } .k span { font-size:12px; color:var(--gris2); }
+  .docs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .docs img { width:100%; height:96px; object-fit:cover; border-radius:8px; border:1px solid var(--borde); background:#E6EBF2; }
+  .docs span { display:block; font-size:11.5px; text-align:center; color:var(--gris2); }
+  .tel { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:62px; border-radius:12px; background:var(--mal); color:#fff; text-decoration:none; font-weight:700; font-size:17px; }
+  .tel small { font-weight:500; font-size:12px; }
+  .paso { display:flex; gap:10px; font-size:14.5px; line-height:1.45; }
+  .num { width:28px; height:28px; border-radius:50%; background:var(--azul); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none; font-size:14px; }
+  .logo-grande { width:160px; height:auto; margin:0 auto; display:block; }
+  .chk { display:flex; gap:10px; align-items:flex-start; font-size:13.5px; font-weight:500; }
+  .chk input { width:22px; height:22px; flex:none; margin:0; accent-color:var(--azul); }
+  .pie { text-align:center; font-size:12px; color:var(--gris); margin-top:6px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header id="cab"><div class="tit"><b>ECAT OPERACIONES</b><small>ECAT NETWORKS &amp; SERVICES S.A.C.</small></div></header>
+<main id="app"><div class="card"><p class="muted">Cargando…</p></div></main>
+<div id="aviso" role="status" aria-live="polite"></div>
+<div id="carga" aria-hidden="true"><div class="giro"></div><span id="cargaTxt">Guardando…</span></div>
+<script>
+var LOGO = 'data:image/jpeg;base64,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';
+
+/* ====== Catálogo ECAT SSOMA (fase 1) ====== */
+var AREAS_TRABAJO = ['Planta externa', 'Obras civiles', 'Inspección & Diseño'];
+var AREAS_PERSONAL = ['Planta externa', 'Obras civiles', 'Inspección & Diseño', 'Administración', 'SSOMA'];
+var AREAS_ESCENARIO = ['Planta externa', 'Obras civiles', 'Inspección & Diseño', 'Comunes'];
+var PUESTOS = ['Técnico instalador', 'Técnico empalmador', 'Técnico chofer', 'Jefe de cuadrilla', 'Operador de grúa', 'Chofer gruero',
+  'Maestro albañil', 'Ayudante', 'Vigía', 'Inspector / diseñador', 'Supervisor de campo', 'Coordinador de área', 'Supervisor SSOMA', 'Administrativo'];
+var ROL_NOMBRE = { tecnico: 'Técnico', chofer: 'Técnico chofer', jefe: 'Jefe de cuadrilla', coordinador: 'Coordinador de área',
+  supervisor: 'Supervisor', ssoma: 'SSOMA', admin: 'Administrador', gerente: 'Gerente General', invitado: 'Invitado (beta)', cliente: 'ON Empresas' };
+var PERFILES_ON_LISTA = ['Gerencia', 'Jefatura', 'Coordinación', 'Supervisión', 'SSOMA / Calidad'];
+var ROLES_ASIGNABLES = ['tecnico', 'chofer', 'jefe', 'coordinador', 'supervisor', 'ssoma', 'admin'];
+var DOCS = ['DNI', 'Carné de extranjería', 'PTP', 'Pasaporte'];
+var MOTIVOS = ['Descanso médico', 'Permiso', 'Falta injustificada', 'Asignado a otra cuadrilla', 'Vacaciones', 'Otro'];
+var TIPOS_CHARLA = ['Charla', 'Inducción', 'Capacitación', 'Entrenamiento', 'Simulacro'];
+var EPP_ITEMS = ['Casco con barbiquejo', 'Lentes de seguridad', 'Guantes de trabajo', 'Guantes dieléctricos', 'Calzado de seguridad / dieléctrico',
+  'Chaleco reflectivo', 'Arnés de cuerpo entero', 'Línea de vida con absorbedor', 'Protector auditivo', 'Bloqueador solar', 'Ropa de trabajo manga larga'];
+var VEH_DIA = ['Nivel de aceite del motor', 'Líquido refrigerante', 'Líquido de frenos', 'Presión de neumáticos', 'Frenos de servicio y de mano',
+  'Luces delanteras, de freno y direccionales', 'Combustible suficiente para la jornada'];
+var VEH_SEM = ['Estado y desgaste de llantas', 'Llanta de repuesto, gata y llave', 'Batería y bornes', 'Fugas de aceite o líquidos',
+  'Correas y mangueras', 'Cinturones de seguridad', 'Claxon y alarma de retroceso', 'Espejos y parabrisas', 'Limpiaparabrisas y agua',
+  'Botiquín completo', 'Extintor cargado y con precinto', 'Conos y triángulos', 'Tarjeta de propiedad y SOAT a bordo', 'Orden y limpieza de cabina y carga'];
+var LESIONES = ['Golpe / contusión', 'Corte / herida', 'Caída', 'Torcedura / esguince', 'Quemadura', 'Electrocución', 'Picadura / mordedura', 'Partícula en el ojo', 'Otra'];
+var PARTES = ['Cabeza', 'Ojos', 'Cara', 'Cuello', 'Espalda', 'Pecho / abdomen', 'Brazo', 'Mano / dedos', 'Pierna', 'Pie', 'Varias'];
+var VIGENCIAS_VEH = ['SOAT', 'Revisión técnica', 'Extintor'];
+var TEMAS = [
+  { a: '', t: 'Uso correcto e inspección del EPP', p: ['Revisa tu casco, lentes, guantes y zapatos antes de empezar: sin rajaduras, cortes ni desgaste.', 'El barbiquejo va siempre puesto cuando hay trabajo en altura o viento.', 'El EPP dañado se reporta y se cambia el mismo día; no se trabaja sin él.', 'El EPP es la última barrera: primero se elimina o controla el peligro.'] },
+  { a: '', t: 'Orden y limpieza en el punto de trabajo', p: ['Un área ordenada evita tropiezos, caídas y pérdida de herramientas.', 'Cables, sogas y herramientas no deben cruzar la vereda sin señalizar.', 'Los restos se recogen durante el trabajo, no solo al final.', 'Al retirarse, el punto debe quedar mejor de como se encontró.'] },
+  { a: '', t: 'Señalización de trabajos en vía pública', p: ['Conos y malla se colocan antes de bajar herramientas del vehículo.', 'El área debe proteger al trabajador y también al peatón: dejar paso seguro.', 'En pista, la señalización empieza antes del vehículo en el sentido del tránsito.', 'La señalización se retira al final, cuando ya no hay nada en el piso.'] },
+  { a: '', t: 'Manejo defensivo y check list vehicular', p: ['El check list se hace antes de salir: frenos, luces, llantas, documentos.', 'Cinturón para todos los ocupantes, siempre.', 'Respetar los límites de velocidad y no usar el celular al conducir.', 'Un vehículo con falla en frenos, dirección o luces no sale.'] },
+  { a: '', t: 'Radiación solar e hidratación', p: ['Aplicar bloqueador antes de salir y reaplicar cada dos horas.', 'Usar cortaviento o protector de nuca y lentes con filtro UV.', 'Tomar agua con frecuencia, aunque no se sienta sed.', 'Mareo, dolor de cabeza o calambres: parar, ir a la sombra y avisar.'] },
+  { a: '', t: 'Levantamiento manual de cargas', p: ['Carga máxima recomendada: 25 kg por persona; más peso, entre dos o con ayuda mecánica.', 'Doblar las rodillas, espalda recta y la carga pegada al cuerpo.', 'No girar la cintura con la carga: mover los pies.', 'Revisar la ruta antes de cargar: sin obstáculos ni desniveles.'] },
+  { a: '', t: 'Stop Work: el derecho a detener el trabajo', p: ['Cualquier trabajador puede detener una tarea si ve una condición insegura.', 'Detener no trae sanción: es una obligación de todos.', 'Se avisa al jefe de cuadrilla y al supervisor SSOMA de inmediato.', 'El trabajo se reanuda solo cuando el peligro está controlado.'] },
+  { a: '', t: 'Reporte de incidentes y accidentes', p: ['Todo incidente se reporta el mismo momento, aunque no haya lesión.', 'Primero se atiende a la persona y se asegura el área; luego se avisa.', 'No se mueve la escena salvo para auxiliar o evitar otro accidente.', 'Reportar un casi-accidente evita el accidente de mañana.'] },
+  { a: '', t: 'Primeros auxilios y botiquín', p: ['Todos deben saber dónde está el botiquín del vehículo.', 'En una herida: lavar, cubrir con gasa y presionar si sangra.', 'No mover a un accidentado con posible lesión en columna, salvo peligro inminente.', 'Tener a la mano los números de emergencia: SAMU 106, Bomberos 116.'] },
+  { a: '', t: 'Uso del extintor', p: ['Ubicar el extintor del vehículo y verificar el manómetro en verde.', 'Técnica: jalar el pasador, apuntar a la base, apretar y barrer.', 'Atacar el fuego con el viento a la espalda y con salida libre atrás.', 'Si el fuego crece, alejarse y llamar a los bomberos (116).'] },
+  { a: '', t: 'Cómo actuar ante perros agresivos', p: ['Antes de ingresar a un predio, preguntar si hay perros y pedir que los aseguren.', 'No correr ni dar la espalda; mantener la calma y retroceder despacio.', 'Poner un objeto entre el perro y el cuerpo (mochila, cono).', 'Toda mordedura se lava con agua y jabón y se reporta para atención médica.'] },
+  { a: '', t: 'Seguridad ante robos y violencia urbana', p: ['No exhibir celulares ni equipos; guardarlos cuando no se usan.', 'El vehículo se estaciona a la vista y con seguros puestos.', 'Ante un asalto no se opone resistencia: la vida vale más que el equipo.', 'En zonas de riesgo se trabaja en equipo y se reporta la ubicación.'] },
+  { a: '', t: 'Residuos y cuidado ambiental', p: ['Los restos de fibra van en recipiente cerrado, nunca al piso.', 'Separar residuos peligrosos (trapos con químicos, envases) de los comunes.', 'El desmonte se elimina en lugar autorizado.', 'No dejar residuos en el predio del cliente ni en la vía pública.'] },
+  { a: '', t: 'Uso seguro de herramientas', p: ['Revisar cada herramienta antes de usarla; las dañadas se retiran.', 'Usar cada herramienta solo para lo que fue hecha.', 'Herramientas eléctricas: cable y enchufe en buen estado, con guardas.', 'Al terminar, limpiar y guardar en su lugar.'] },
+  { a: '', t: 'Celular y distracciones', p: ['No usar el celular al conducir, en altura ni cerca de la pista.', 'Para responder una llamada, detenerse en un lugar seguro.', 'La atención en la tarea evita la mayoría de los accidentes.', 'Si algo te preocupa hoy, coméntalo con tu jefe de cuadrilla.'] },
+  { a: '', t: 'Fatiga, alcohol y aptitud para el trabajo', p: ['Dormir bien es parte de la seguridad: la fatiga reduce los reflejos.', 'Tolerancia cero al alcohol y drogas en el trabajo.', 'Si tomas un medicamento que da sueño, avisa antes de empezar.', 'Si no te sientes bien, dilo: se reasigna la tarea.'] },
+  { a: '', t: 'Qué hacer ante un sismo en campo', p: ['En altura: asegurarse, sujetarse y bajar apenas termine el movimiento.', 'Alejarse de postes, cables, fachadas y ventanas.', 'En excavación o cámara: salir de inmediato.', 'Reunirse en un punto abierto y verificar que todos estén bien.'] },
+  { a: '', t: 'Trato al cliente y conducta en el predio', p: ['Presentarse con fotocheck y uniforme completo.', 'Pedir permiso antes de ingresar a cada ambiente y cuidar los bienes del cliente.', 'Informar al cliente cualquier daño de inmediato.', 'Dejar el lugar limpio y explicar el trabajo realizado.'] },
+  { a: 'Planta externa', t: 'Trabajo en altura: arnés y línea de posicionamiento', p: ['Desde 1.80 m es trabajo en altura y requiere PETAR.', 'Inspeccionar arnés y líneas antes de usarlos: costuras, hebillas y ganchos.', 'Anclarse siempre antes de soltar las manos para trabajar.', 'Ajustar el arnés al cuerpo: correas de piernas y pecho firmes.'] },
+  { a: 'Planta externa', t: 'Uso seguro de la escalera telescópica', p: ['Revisar largueros, peldaños, zapatas y seguros antes de extenderla.', 'Ángulo correcto: la base separada un cuarto de la altura de apoyo.', 'Amarrar la escalera al poste y que un compañero sostenga la base.', 'Subir y bajar de frente, con tres puntos de apoyo y sin cargar herramientas en la mano.'] },
+  { a: 'Planta externa', t: 'Riesgo eléctrico en postes', p: ['Todo cable se considera energizado hasta comprobar lo contrario.', 'Mantener la distancia de seguridad a redes de baja y media tensión.', 'Usar solo escalera y herramientas dieléctricas.', 'No trabajar con lluvia, garúa fuerte o superficies mojadas.'] },
+  { a: 'Planta externa', t: 'Manipulación de fibra óptica y láser', p: ['Los restos de fibra se clavan en la piel y no se ven: van al recipiente.', 'Nunca mirar de frente un conector o una fibra que puede estar activa.', 'No comer ni tocarse la cara en la mesa de empalme.', 'Usar lentes y limpiar la mesa al terminar.'] },
+  { a: 'Planta externa', t: 'Trabajo en cámaras subterráneas', p: ['Señalizar antes de abrir y nunca dejar la cámara abierta sin vigilancia.', 'Ventilar antes de ingresar; con olor a gas no se ingresa.', 'Siempre un vigía afuera en comunicación con quien está dentro.', 'Abrir y cerrar la tapa entre dos personas, con gancho.'] },
+  { a: 'Planta externa', t: 'Caída de objetos desde altura', p: ['Herramientas amarradas o en portaherramientas.', 'Subir y bajar materiales con soga, nunca lanzarlos.', 'Delimitar la zona inferior: nadie debajo del punto de trabajo.', 'El casco con barbiquejo es obligatorio para quien está abajo.'] },
+  { a: 'Planta externa', t: 'Trabajo en techos y fachadas', p: ['No pisar calaminas, policarbonato ni techos frágiles.', 'No acercarse a bordes sin baranda si no se está anclado.', 'Verificar el punto de anclaje antes de confiar en él.', 'Si no hay condiciones seguras, no se sube: se reporta.'] },
+  { a: 'Obras civiles', t: 'Excavaciones y zanjas: prevención de derrumbes', p: ['El material excavado va a 60 cm o más del borde.', 'Revisar las paredes al inicio y después de lluvia o vibraciones.', 'Entibar cuando el terreno es suelto o la profundidad lo exige.', 'Nadie ingresa a una zanja con señales de derrumbe.'] },
+  { a: 'Obras civiles', t: 'Izaje de postes: zona de exclusión', p: ['Nadie se ubica bajo la carga ni entre la carga y un objeto fijo.', 'Solo el rigger da señales al operador.', 'Estabilizadores totalmente extendidos y sobre terreno firme.', 'Con líneas eléctricas cerca o viento fuerte, el izaje se detiene.'] },
+  { a: 'Obras civiles', t: 'Interferencias subterráneas: agua, gas y electricidad', p: ['Revisar planos y buscar buzones, medidores y marcas antes de excavar.', 'Los primeros centímetros se excavan a mano, con cuidado.', 'Olor a gas: detener todo, alejar a las personas y avisar.', 'Si se encuentra un cable o tubo, no se golpea ni se mueve.'] },
+  { a: 'Obras civiles', t: 'Ruido, polvo y vibración', p: ['Protector auditivo obligatorio con rotomartillo, cortadora y compactadora.', 'Humedecer la zona de corte para reducir el polvo; usar respirador.', 'Rotar al operador para limitar la exposición a vibración.', 'Careta o lentes siempre que haya proyección de partículas.'] },
+  { a: 'Obras civiles', t: 'Trabajo con cemento y concreto', p: ['El cemento fresco quema la piel: usar guantes de nitrilo y botas.', 'Si hay contacto, lavar con abundante agua de inmediato.', 'Lentes para evitar salpicaduras en los ojos.', 'No cargar más de una bolsa a la vez; usar carretilla.'] },
+  { a: 'Obras civiles', t: 'Inspección de eslingas, grilletes y accesorios', p: ['Antes de cada izaje revisar eslingas: sin cortes, hilos rotos ni quemaduras.', 'Grilletes con pasador original y sin deformación.', 'Verificar que la capacidad del accesorio supere el peso de la carga.', 'El accesorio dañado se retira y se rotula; no se guarda “por si acaso”.'] }
+];
+var PETAR = {
+  PETALT: { codigo: 'SIG-FOR-08', apr: '31/08/26', ver: '00', corto: 'PETAR trabajo en altura',
+    titulo: 'FORMATO DE PERMISO DE TRABAJO EN ALTURA (PETAR)',
+    nota: 'ESTE PERMISO ES VÁLIDO "SOLAMENTE" PARA EL DÍA QUE SE EFECTÚA EL TRABAJO',
+    lista: [
+      { t: '¿El personal ha recibido la capacitación de seguridad para trabajos en altura?' },
+      { t: '¿El personal cuenta con el examen médico para trabajos en altura (a partir de 1.80 m)?' },
+      { t: '¿Se ha verificado que el personal ha entendido los permisos de trabajo y procedimientos aplicables a la tarea?' },
+      { t: '¿El personal cuenta con el EPP definido en el procedimiento de trabajos en altura?' },
+      { t: '¿Ha inspeccionado su EPP para trabajos en altura y está en buen estado, cuenta con la cinta de inspección trimestral?' },
+      { t: '¿Se cuenta con una línea de vida para el desplazamiento de los trabajadores?' },
+      { t: '¿Se cuenta con la señalización necesaria (cinta amarilla de advertencia, letreros)?' },
+      { t: '¿Se ha colocado una lona o red para proteger al personal (que labora en la parte inferior) de la caída de materiales o herramientas?' },
+      { t: '¿Se ha explicado al personal los peligros y controles específicos del trabajo?', ph: 'Nombre y apellidos del supervisor', pide: true },
+      { t: '¿El punto de anclaje ha sido evaluado por el Supervisor Operativo, para asegurar que tenga una resistencia de 2270 kg (5000 lb) por persona?', ph: 'Describir el punto de anclaje', pide: true },
+      { t: '¿Se dispone de medios de comunicación (radio o celular) para comunicarse con el Centro de Control y Comunicaciones?' }],
+    epp: ['EPP Básico', 'Lentes de seguridad', 'Traje (impermeable / Tyvek)', 'Botas de jebe', 'Zapatos dieléctricos', 'Barbiquejo',
+      'Faja de posicionamiento con anillo en D', 'Correa de seguridad anti trauma', 'Cinturón de restricción / posicionamiento',
+      'Guantes de neoprene / nitrilo', 'Guantes de cuero / badana', 'Guantes dieléctricos', 'Guante anticorte', 'Arnés de seguridad',
+      'Línea de anclaje con absorbedor de impacto', 'Línea de anclaje sin absorbedor de impacto', 'Línea de anclaje regulable',
+      'Uniforme de trabajo', 'Orejeras', 'Tapón auditivo', 'Respirador media cara', 'Filtro para polvo / humos metálicos P100'],
+    eppDef: [0, 1, 4, 5, 10, 13, 16, 17],
+    firmas: [{ k: 'sup', cargo: 'SUPERVISOR DEL ÁREA' }, { k: 'ssoma', cargo: 'RESPONSABLE SSOMA' }] },
+  PETIZA: { codigo: 'SIG-FOR-08', apr: '31/08/26', ver: '00', corto: 'PETAR izaje de carga',
+    titulo: 'FORMATO DE PERMISO DE TRABAJO PARA IZAJE DE CARGA Y MOVILIZACIÓN DE POSTES / MAQUINARIAS PESADAS (PETAR)',
+    nota: 'Este permiso es válido solo para el turno. Si alguno de los requerimientos no fuera cumplido, este permiso NO PROCEDE.',
+    lista: [
+      { t: '¿Se ha realizado la inspección de pre-uso de la grúa y esta se encuentra en condiciones operativas?' },
+      { t: '¿Se han inspeccionado los accesorios y estos se encuentran en condiciones operativas?' },
+      { t: '¿Se cuenta con operador de grúa certificado y autorizado para la maniobra de izaje?' },
+      { t: '¿Se cuenta con rigger certificado y autorizado para la maniobra de izaje?' },
+      { t: '¿Se cuenta con un anemómetro para monitorear la velocidad del viento y detener el izaje cuando esta supere los 40 km/h?', ph: 'Persona a cargo de las mediciones', pide: true },
+      { t: '¿Se ha verificado la capacidad de soporte del terreno?', ph: 'Tipo de terreno', pide: true },
+      { t: '¿Se ha señalizado el perímetro del área por donde se moverá la carga con cinta amarilla de advertencia?' },
+      { t: '¿Existen líneas eléctricas aéreas?', ph: 'Medidas de control', pide: true, info: true },
+      { t: '¿Se ha verificado que no exista personal ajeno a la maniobra en el área de trabajo?' },
+      { t: '¿Se ha explicado al personal los peligros y riesgos específicos del izaje crítico?' },
+      { t: '¿Se ha verificado que el personal ha entendido los PETS aplicables a la tarea?' },
+      { t: '¿Se dispone de medios de comunicación (radio o celular) y de la cartilla para el reporte de incidentes?' }],
+    epp: ['Casco de seguridad', 'Zapatos dieléctricos', 'Guantes de cuero / badana', 'Guante anticorte', 'Lentes de seguridad',
+      'Orejeras', 'Tapón auditivo', 'Respirador', 'Filtro para polvo / humos metálicos P100', 'Barbiquejo', 'Chaleco reflectivo',
+      'Zapatos con punta de acero'],
+    eppDef: [0, 2, 4, 9, 10, 11],
+    firmas: [{ k: 'sup', cargo: 'SUPERVISOR / RESPONSABLE DEL ÁREA DE TRABAJO' }, { k: 'ssoma', cargo: 'RESPONSABLE SSOMA' },
+      { k: 'ope', cargo: 'OPERADOR DE GRÚA' }] }
+};
+
+/* ====== ECAT OPERACIONES · fase 1 ====== */
+(function () {
+  'use strict';
+  var app = document.getElementById('app');
+  var cab = document.getElementById('cab');
+  var TOKEN = leer('ecat_token_v2', '');
+  var YO = null, D = null;
+  // Limpia lo que dejó la versión anterior en el celular: todos se registran de nuevo.
+  try { ['ecat_yo', 'ecat_jornada', 'ecat_equipo', 'ecat_asistencia'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { /* sin almacenamiento */ }
+
+  /* ---------- utilidades ---------- */
+  function leer(k, def) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } }
+  function guardarLocal(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } }
+  function poner(e, c) {
+    if (c == null || c === false) return;
+    if (Array.isArray(c)) c.forEach(function (x) { poner(e, x); });
+    else e.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  function h(tag, attrs) {
+    var e = document.createElement(tag), k, v, i;
+    attrs = attrs || {};
+    for (k in attrs) {
+      v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') e.className = v;
+      else if (k === 'value') e.value = v;
+      else if (k === 'checked') e.checked = !!v;
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    }
+    for (i = 2; i < arguments.length; i++) poner(e, arguments[i]);
+    return e;
+  }
+  function vaciar(e) { while (e.firstChild) e.removeChild(e.firstChild); return e; }
+  function dmy(iso) { return iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : ''; }
+  var avisoT;
+  function aviso(t, mal) {
+    var a = document.getElementById('aviso');
+    a.textContent = t; a.className = 'visible' + (mal ? ' mal' : '');
+    clearTimeout(avisoT); avisoT = setTimeout(function () { a.className = ''; }, mal ? 6500 : 3200);
+  }
+  function cargando(on, txt) {
+    document.getElementById('cargaTxt').textContent = txt || 'Guardando…';
+    document.getElementById('carga').className = on ? 'on' : '';
+  }
+  function servidor(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    if (window.ECAT_API) return porInternet(fn, args);
+    return new Promise(function (ok, mal) {
+      var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
+        var m = (e && e.message) || String(e || 'Error');
+        if (m.indexOf('SESION:') >= 0) { TOKEN = ''; guardarLocal('ecat_token_v2', ''); aviso(m.replace(/^.*SESION:\s*/, ''), true); setTimeout(ingreso, 50); }
+        mal(new Error(m.replace(/^Error:\s*/, '').replace(/^.*SESION:\s*/, '')));
+      });
+      r[fn].apply(r, args);
+    });
+  }
+  // Versión publicada fuera de Google: llama al servidor sin cookies, así no importa cuántas cuentas tenga el celular.
+  function porInternet(fn, args) {
+    return fetch(window.ECAT_API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ f: fn, a: args }) })
+      .then(function (r) {
+        if (!r.ok) throw new Error('No se pudo conectar con el servidor (' + r.status + '). Intenta de nuevo.');
+        return r.json().catch(function () { throw new Error('Respuesta inválida del servidor. Intenta de nuevo.'); });
+      }, function () { throw new Error('Sin conexión. Revisa tu señal e intenta de nuevo.'); })
+      .then(function (j) {
+        if (j && j.ok) return j.r;
+        var m = String((j && j.e) || 'Error');
+        if (m.indexOf('SESION:') >= 0) { TOKEN = ''; guardarLocal('ecat_token_v2', ''); aviso(m.replace(/^.*SESION:\s*/, ''), true); setTimeout(ingreso, 50); }
+        throw new Error(m.replace(/^Error:\s*/, '').replace(/^.*SESION:\s*/, ''));
+      });
+  }
+  // Ejecuta una acción con pantalla de espera y muestra el error en un aviso.
+  function accion(txt, prom, ok) {
+    cargando(true, txt);
+    return prom.then(function (r) { cargando(false); if (ok) ok(r); return r; })
+      .catch(function (e) { cargando(false); aviso((e && e.message) || 'No se pudo completar. Revisa tu señal.', true); throw e; });
+  }
+  function silencio() { /* el aviso ya se mostró */ }
+
+  /* ---------- estructura de pantallas ---------- */
+  function encabezado(titulo, sub, volver, clase) {
+    vaciar(cab); cab.className = clase || '';
+    if (volver) cab.appendChild(h('button', { type: 'button', class: 'volver', 'aria-label': 'Volver', onclick: volver }, '‹'));
+    cab.appendChild(h('div', { class: 'tit' }, h('b', null, titulo), sub ? h('small', null, sub) : null));
+    if (!volver) cab.appendChild(h('img', { src: LOGO, alt: 'ECAT Networks & Services' }));
+  }
+  function pantalla(titulo, sub, volver, contenido, clase) {
+    encabezado(titulo, sub, volver, clase);
+    vaciar(app); poner(app, contenido); window.scrollTo(0, 0);
+  }
+  function card(titulo, ayuda) {
+    var c = h('section', { class: 'card' }, titulo ? h('h2', null, titulo) : null, ayuda ? h('p', { class: 'muted' }, ayuda) : null);
+    for (var i = 2; i < arguments.length; i++) poner(c, arguments[i]);
+    return c;
+  }
+  function campo(et, control) { return h('label', { class: 'campo' }, et, control); }
+  function inp(o, k, a) {
+    a = a || {}; if (!a.type) a.type = 'text';
+    a.value = o[k] == null ? '' : o[k];
+    a.oninput = function (ev) { o[k] = ev.target.value; };
+    return h('input', a);
+  }
+  function txa(o, k, a) { a = a || {}; a.oninput = function (ev) { o[k] = ev.target.value; }; var e = h('textarea', a); e.value = o[k] || ''; return e; }
+  function sel(o, k, ops, vacio, cb) {
+    var e = h('select', { onchange: function (ev) { o[k] = ev.target.value; if (cb) cb(o[k]); } });
+    if (vacio) e.appendChild(h('option', { value: '' }, vacio));
+    ops.forEach(function (x) { var v = Array.isArray(x) ? x[0] : x, t = Array.isArray(x) ? x[1] : x; e.appendChild(h('option', { value: v }, t)); });
+    e.value = o[k] == null ? '' : o[k];
+    return e;
+  }
+  function chips(ops, valor, alElegir) {
+    var d = h('div', { class: 'chips', role: 'group' });
+    function pintar() {
+      vaciar(d);
+      ops.forEach(function (o) { d.appendChild(h('button', { type: 'button', class: o === valor ? 'on' : '', 'aria-pressed': o === valor ? 'true' : 'false', onclick: function () { valor = o; pintar(); alElegir(o); } }, o)); });
+    }
+    pintar(); return d;
+  }
+  // Botones B / M / NT o SÍ / NO / N/A. clases: { 'SÍ': 'si', ... }
+  function seg(ops, clases, o, k, etiqueta, cb) {
+    var d = h('div', { class: 'seg', role: 'group', 'aria-label': etiqueta });
+    function pintar() {
+      vaciar(d);
+      ops.forEach(function (v) { d.appendChild(h('button', { type: 'button', class: o[k] === v ? clases[v] : '', 'aria-pressed': o[k] === v ? 'true' : 'false', onclick: function () { o[k] = v; pintar(); if (cb) cb(v); } }, v)); });
+    }
+    pintar(); return d;
+  }
+  function tarea(t, sub, estado, onclick, clase) {
+    var et = estado ? h('span', { class: 'tag ' + estado[1] }, estado[0]) : null;
+    return h('button', { type: 'button', class: 'tarea' + (clase ? ' ' + clase : ''), onclick: onclick }, h('span', { class: 'tx' }, h('b', null, t), sub ? h('small', null, sub) : null), et);
+  }
+  var OK = function (t) { return [t || 'Hecho', 't-ok']; };
+  var PEN = function (t) { return [t || 'Pendiente', 't-pen']; };
+
+  /* ---------- fotos, firma y ubicación ---------- */
+  function comprimir(archivo, lado, calidad) {
+    return new Promise(function (ok, mal) {
+      var img = new Image(), u = URL.createObjectURL(archivo);
+      img.onload = function () {
+        var e = Math.min(1, (lado || 1600) / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * e); c.height = Math.round(img.naturalHeight * e);
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u); ok({ url: c.toDataURL('image/jpeg', calidad || 0.8), canvas: c });
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); mal(new Error('No se pudo leer la foto.')); };
+      img.src = u;
+    });
+  }
+  // Nitidez: varianza del laplaciano sobre la imagen reducida; brillo medio para detectar fotos oscuras.
+  function calidadFoto(canvas) {
+    var w = 360, hh = Math.round(canvas.height * w / canvas.width), c = document.createElement('canvas');
+    c.width = w; c.height = hh; var x = c.getContext('2d'); x.drawImage(canvas, 0, 0, w, hh);
+    var d = x.getImageData(0, 0, w, hh).data, g = new Float32Array(w * hh), i, s = 0, s2 = 0, n = 0, brillo = 0;
+    for (i = 0; i < w * hh; i++) { g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]; brillo += g[i]; }
+    for (var yy = 1; yy < hh - 1; yy++) for (var xx = 1; xx < w - 1; xx++) {
+      var p = yy * w + xx, l = g[p - w] + g[p + w] + g[p - 1] + g[p + 1] - 4 * g[p];
+      s += l; s2 += l * l; n++;
+    }
+    var media = s / n;
+    return { nitidez: s2 / n - media * media, brillo: brillo / (w * hh) };
+  }
+  // Control para tomar una foto. o[k] guarda el data URL. opc: { camara: 'user'|'environment', documento: true, texto }
+  function tomaFoto(o, k, opc) {
+    opc = opc || {};
+    var intentos = 0;
+    var cont = h('div', { style: 'display:flex;flex-direction:column;gap:6px' });
+    var input = h('input', { type: 'file', accept: 'image/*', capture: opc.camara || 'environment', hidden: true, onchange: function (ev) {
+      var f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+      if (!f) return;
+      cargando(true, 'Procesando foto…');
+      comprimir(f, opc.documento ? 1800 : 1280, opc.documento ? 0.85 : 0.8).then(function (r) {
+        cargando(false);
+        var q = calidadFoto(r.canvas);
+        o[k] = r.url; o[k + 'Nitida'] = true; o[k + 'Msg'] = '';
+        if (opc.documento) {
+          intentos++;
+          if (q.brillo < 55) { o[k + 'Nitida'] = false; o[k + 'Msg'] = 'La foto está muy oscura. Busca más luz y vuelve a tomarla.'; }
+          else if (q.nitidez < 45) { o[k + 'Nitida'] = false; o[k + 'Msg'] = 'La foto está movida o borrosa: no se leerían las firmas. Apoya la hoja en una superficie plana y vuelve a tomarla.'; }
+          if (!o[k + 'Nitida'] && intentos < 3) o[k] = '';
+        }
+        pintar();
+      }).catch(function (e) { cargando(false); aviso(e.message, true); });
+    } });
+    function pintar() {
+      vaciar(cont);
+      cont.appendChild(input);
+      var hay = !!o[k], mal = !!o[k + 'Msg'];
+      cont.appendChild(h('button', { type: 'button', class: 'foto' + (hay && !mal ? ' ok' : (mal ? ' mal' : '')), onclick: function () { input.click(); } },
+        hay ? h('img', { src: o[k], alt: '' }) : h('span', { class: 'ic' }, h('span', { 'aria-hidden': 'true', style: 'font-size:24px' }, '📷')),
+        h('span', null, hay ? (mal ? 'Foto con observación · tocar para repetir' : (opc.listo || 'Foto lista ✓ · tocar para repetir')) : (opc.texto || 'Tomar foto'))));
+      if (o[k + 'Msg']) cont.appendChild(h('p', { class: 'muted', style: 'color:#B42318;font-weight:600' }, o[k + 'Msg'] +
+        (hay ? ' Se enviará igual, marcada para revisión.' : '')));
+    }
+    pintar();
+    return cont;
+  }
+  function pedirFirma(nombre) {
+    return new Promise(function (resolver) {
+      var cv = h('canvas', { class: 'lienzo' }), ctx, dibujo = false, trazo = false, ult;
+      var caja = h('div', { class: 'modal' }, h('div', { class: 'hoja' },
+        h('h2', { style: 'margin:0' }, 'Firma'), h('p', { class: 'muted' }, nombre || 'Firma con el dedo dentro del recuadro.'), cv,
+        h('div', { class: 'fila' },
+          h('button', { type: 'button', class: 'btn sec', onclick: function () { cerrar(null); } }, 'Cancelar'),
+          h('button', { type: 'button', class: 'btn sec', onclick: limpiar }, 'Borrar'),
+          h('button', { type: 'button', class: 'btn', onclick: aceptar }, 'Aceptar'))));
+      document.body.appendChild(caja);
+      var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+      ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b1b3a';
+      function pos(ev) { var b = cv.getBoundingClientRect(); return { x: ev.clientX - b.left, y: ev.clientY - b.top }; }
+      cv.addEventListener('pointerdown', function (ev) { ev.preventDefault(); dibujo = true; ult = pos(ev); try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* no crítico */ } });
+      cv.addEventListener('pointermove', function (ev) { if (!dibujo) return; ev.preventDefault(); var p = pos(ev); ctx.beginPath(); ctx.moveTo(ult.x, ult.y); ctx.lineTo(p.x, p.y); ctx.stroke(); ult = p; trazo = true; });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { cv.addEventListener(n, function () { dibujo = false; }); });
+      function limpiar() { ctx.clearRect(0, 0, cv.width, cv.height); trazo = false; }
+      function aceptar() {
+        if (!trazo) { aviso('Firma dentro del recuadro antes de aceptar.', true); return; }
+        var o = document.createElement('canvas'); o.width = 420; o.height = Math.round(420 * cv.height / cv.width);
+        var c = o.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, o.width, o.height); c.drawImage(cv, 0, 0, o.width, o.height);
+        cerrar(o.toDataURL('image/png'));
+      }
+      function cerrar(v) { document.body.removeChild(caja); resolver(v); }
+    });
+  }
+  function ubicar() {
+    return new Promise(function (ok) {
+      if (!navigator.geolocation) { ok(null); return; }
+      var listo = false;
+      var t = setTimeout(function () { if (!listo) { listo = true; ok(null); } }, 15000);
+      navigator.geolocation.getCurrentPosition(function (p) { if (listo) return; listo = true; clearTimeout(t); ok({ lat: p.coords.latitude, lng: p.coords.longitude, prec: p.coords.accuracy }); },
+        function () { if (listo) return; listo = true; clearTimeout(t); ok(null); }, { enableHighAccuracy: true, timeout: 14000, maximumAge: 60000 });
+    });
+  }
+
+  /* =====================================================================
+     Ingreso y registro
+     ===================================================================== */
+  function ingreso(estado) {
+    var F = estado || { dni: '', clave: '' };
+    pantalla('ECAT OPERACIONES', 'ECAT NETWORKS & SERVICES S.A.C. · RUC 20615968049', null, [
+      h('section', { class: 'card', style: 'align-items:center;text-align:center' }, h('img', { class: 'logo-grande', src: LOGO, alt: 'ECAT Networks & Services S.A.C.' }),
+        h('p', { class: 'muted' }, 'Operaciones de campo y SSOMA')),
+      card('Ingresar', null,
+        campo('DNI / C.E.', inp(F, 'dni', { inputmode: 'numeric', autocomplete: 'username' })),
+        F.codigo != null ? [
+          h('p', { class: 'muted' }, 'Primer ingreso del Gerente General: escribe el código que llegó a eabel@ecat.pe, crea tu clave y registra tu firma.'),
+          campo('Código de activación', inp(F, 'codigo', { inputmode: 'numeric' })),
+          campo('Crea tu clave (6 números)', inp(F, 'claveNueva', { type: 'password', inputmode: 'numeric', autocomplete: 'new-password' })),
+          botonFirma(F, 'firma', 'Tu firma')] :
+          campo('Clave (6 números)', inp(F, 'clave', { type: 'password', inputmode: 'numeric', autocomplete: 'current-password' })),
+        h('button', { type: 'button', class: 'btn', id: 'btnIngresar', onclick: entrar }, 'Ingresar'),
+        h('p', { class: 'muted' }, 'Solo ingresan usuarios validados por el Gerente General.')),
+      card('¿Primera vez o usabas la versión anterior?', 'Desde el 22/11/2026 todos los accesos anteriores quedaron anulados. Regístrate con tu documento de identidad; el Gerente General confirmará tu puesto y área.',
+        h('button', { type: 'button', class: 'btn sec', onclick: function () { registro(); } }, 'Registrarme')),
+      card('ON Empresas', 'Acceso para el personal de ON Empresas: formatos llenados por ECAT según tu perfil. Cada vista o descarga la autoriza el Gerente General de ECAT. Si ya tienes acceso, ingresa arriba con tu documento y clave.',
+        h('button', { type: 'button', class: 'btn sec', id: 'btnOn', onclick: function () { registroCliente(); } }, 'ON Empresas')),
+      card('¿Quieres probar la app? · Invitado (beta)', 'Para personas o empresas que quieren conocer ECAT OPERACIONES. El Gerente General aprueba cada acceso; podrás probar cada formato una sola vez.',
+        h('button', { type: 'button', class: 'btn sec', id: 'btnInvitado', onclick: function () { registroInvitado(); } }, 'Solicitar acceso de invitado')),
+      h('p', { class: 'pie' }, '¿Olvidaste tu clave? Pídele al Gerente General que la reinicie.')
+    ]);
+    function entrar() {
+      if (F.codigo != null && !F.firma) { aviso('Registra tu firma.', true); return; }
+      accion('Ingresando…', servidor('ingresar', F), function (r) {
+        if (r.necesitaCodigo) { F.codigo = ''; ingreso(F); return; }
+        TOKEN = r.token; guardarLocal('ecat_token_v2', TOKEN); YO = r.yo; inicio();
+      }).catch(silencio);
+    }
+  }
+  function botonFirma(o, k, titulo) {
+    var d = h('div', { style: 'display:flex;align-items:center;gap:10px' });
+    function pintar() {
+      vaciar(d);
+      if (o[k]) d.appendChild(h('img', { class: 'firma-img', src: o[k], alt: 'Firma registrada' }));
+      d.appendChild(h('button', { type: 'button', class: 'btn ' + (o[k] ? 'sec ' : '') + 'chico', onclick: function () {
+        pedirFirma(titulo).then(function (v) { if (v) { o[k] = v; pintar(); } });
+      } }, o[k] ? 'Volver a firmar' : 'Firmar'));
+    }
+    pintar(); return d;
+  }
+  function registro() {
+    var R = { tipoDoc: 'DNI', empresa: 'ECAT Networks & Services S.A.C.', area: '', puesto: '', chofer: false, consentimiento: false };
+    var choferBox = h('div', { hidden: true }, h('div', { class: 'dos' }, campo('N° de licencia', inp(R, 'licencia')), campo('Licencia vence', inp(R, 'licVence', { type: 'date' }))));
+    pantalla('Registro de personal', 'Solo una vez · lo valida el Gerente General', ingreso, [
+      card('Tus datos', null,
+        campo('Apellidos y nombres (como en tu documento)', inp(R, 'nombre', { autocomplete: 'name' })),
+        h('div', { class: 'dos' }, campo('Documento', sel(R, 'tipoDoc', DOCS)), campo('Número', inp(R, 'dni', { inputmode: 'numeric' }))),
+        h('div', { class: 'dos' }, campo('Vence', inp(R, 'docVence', { type: 'date' })), campo('Celular', inp(R, 'celular', { type: 'tel', inputmode: 'tel' }))),
+        h('div', { class: 'dos' }, campo('Área', sel(R, 'area', AREAS_PERSONAL, 'Elige…')), campo('Puesto', sel(R, 'puesto', PUESTOS, 'Elige…'))),
+        h('label', { class: 'chk' }, h('input', { type: 'checkbox', onchange: function (ev) { R.chofer = ev.target.checked; choferBox.hidden = !R.chofer; } }), h('span', null, 'Manejo vehículos de ECAT (técnico chofer)')),
+        choferBox),
+      card('Documento de identidad', 'Fotos legibles de ambos lados. Solo las ve el Gerente General.',
+        tomaFoto(R, 'docFrente', { texto: 'Foto del lado frontal', documento: true }),
+        tomaFoto(R, 'docReverso', { texto: 'Foto del lado posterior', documento: true })),
+      card('Selfie y firma', null,
+        tomaFoto(R, 'selfie', { texto: 'Tomar selfie', camara: 'user' }),
+        botonFirma(R, 'firma', 'Tu firma: se usará en los formatos de SSOMA')),
+      card('Tu clave', null,
+        h('div', { class: 'dos' }, campo('Clave (6 números)', inp(R, 'clave', { type: 'password', inputmode: 'numeric', autocomplete: 'new-password' })),
+          campo('Repite la clave', inp(R, 'clave2', { type: 'password', inputmode: 'numeric', autocomplete: 'new-password' }))),
+        h('label', { class: 'chk' }, h('input', { type: 'checkbox', onchange: function (ev) { R.consentimiento = ev.target.checked; } }),
+          h('span', null, 'Autorizo a ECAT Networks & Services S.A.C. a usar mi documento, selfie y ubicación de trabajo solo para validar mi identidad y mi asistencia. Mi documento lo ve únicamente el Gerente General y no se comparte con clientes.'))),
+      h('button', { type: 'button', class: 'btn', onclick: enviar }, 'Enviar para validación')
+    ]);
+    function enviar() {
+      var falta = !R.nombre ? 'Escribe tus apellidos y nombres.' : !R.dni ? 'Escribe tu número de documento.' : !R.area ? 'Elige tu área.' : !R.puesto ? 'Elige tu puesto.' :
+        !R.docFrente || !R.docReverso ? 'Faltan las fotos de tu documento.' : !R.selfie ? 'Falta tu selfie.' : !R.firma ? 'Falta tu firma.' :
+        !/^\d{6}$/.test(R.clave || '') ? 'La clave debe tener 6 números.' : R.clave !== R.clave2 ? 'Las claves no coinciden.' : !R.consentimiento ? 'Marca la autorización.' : '';
+      if (falta) { aviso(falta, true); return; }
+      accion('Enviando registro…', servidor('registrarse', R), function () {
+        pantalla('Registro enviado', null, ingreso, card('Listo', 'Tu registro está pendiente de validación por el Gerente General. Cuando lo apruebe podrás ingresar con tu documento y tu clave.',
+          h('button', { type: 'button', class: 'btn sec', onclick: function () { ingreso(); } }, 'Volver al ingreso')));
+      }).catch(silencio);
+    }
+  }
+
+  function registroCliente() {
+    var R = { tipoDoc: 'DNI', consentimiento: false };
+    pantalla('ON Empresas', 'Solicitud de acceso · la valida el Gerente General de ECAT', ingreso, [
+      card('Tus datos en ON Empresas', 'Con tu área y puesto el Gerente General de ECAT te asigna el perfil que corresponde.',
+        campo('Apellidos y nombres', inp(R, 'nombre', { autocomplete: 'name' })),
+        h('div', { class: 'dos' }, campo('Documento', sel(R, 'tipoDoc', DOCS)), campo('Número', inp(R, 'dni', { inputmode: 'numeric' }))),
+        campo('Correo de ON Empresas', inp(R, 'correo', { type: 'email', autocomplete: 'email' })),
+        campo('Celular', inp(R, 'celular', { type: 'tel', inputmode: 'tel' })),
+        h('div', { class: 'dos' }, campo('Área en ON', inp(R, 'area')), campo('Puesto en ON', inp(R, 'puesto')))),
+      card('Tu clave', null,
+        h('div', { class: 'dos' }, campo('Clave (6 números)', inp(R, 'clave', { type: 'password', inputmode: 'numeric', autocomplete: 'new-password' })),
+          campo('Repite la clave', inp(R, 'clave2', { type: 'password', inputmode: 'numeric', autocomplete: 'new-password' }))),
+        h('label', { class: 'chk' }, h('input', { type: 'checkbox', onchange: function (ev) { R.consentimiento = ev.target.checked; } }),
+          h('span', null, 'Autorizo a ECAT Networks & Services S.A.C. a usar estos datos para darme acceso. Entiendo que cada documento que quiera ver o descargar requiere la autorización del Gerente General de ECAT.'))),
+      h('button', { type: 'button', class: 'btn', onclick: enviar }, 'Enviar solicitud')
+    ]);
+    function enviar() {
+      var falta = !R.nombre ? 'Escribe tus apellidos y nombres.' : !R.dni ? 'Escribe tu número de documento.' :
+        !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(R.correo || '') ? 'Escribe tu correo de ON Empresas.' : !R.area ? 'Escribe tu área en ON.' : !R.puesto ? 'Escribe tu puesto en ON.' :
+        !/^\d{6}$/.test(R.clave || '') ? 'La clave debe tener 6 números.' : R.clave !== R.clave2 ? 'Las claves no coinciden.' : !R.consentimiento ? 'Marca la autorización.' : '';
+      if (falta) { aviso(falta, true); return; }
+      accion('Enviando solicitud…', servidor('registrarCliente', R), function () {
+        pantalla('Solicitud enviada', null, ingreso, card('Listo', 'El Gerente General de ECAT revisará tu solicitud y te asignará un perfil. Luego ingresa con tu documento y tu clave.',
+          h('button', { type: 'button', class: 'btn sec', onclick: function () { ingreso(); } }, 'Volver al ingreso')));
+      }).catch(silencio);
+    }
+  }
+
+  /* ---------- Portal de ON Empresas ---------- */
+  var NOMBRE_TIPO = { CHARLA: 'Charla', ATS: 'ATS', PETAR: 'PETAR', EPP: 'EPP', VEH_DIA: 'Vehicular diario', VEH_SEM: 'Vehicular semanal' };
+  function portal(filtro) {
+    accion('Cargando documentos…', servidor('portalCliente', TOKEN), function (P) {
+      YO = P.yo;
+      var F = { tipo: filtro || '', q: '' };
+      var lista = h('div', { style: 'display:flex;flex-direction:column;gap:10px' });
+      function boton(doc, acc) {
+        var s = doc.solicitudes[acc], txt = acc === 'ver' ? 'Ver' : 'Descargar';
+        if (!s || s.estado === 'rechazado') return h('button', { type: 'button', class: 'btn sec chico', onclick: function () {
+          accion('Enviando solicitud…', servidor('solicitarDocumento', TOKEN, { registroId: doc.id, accion: acc }), function () { aviso('Solicitud enviada al Gerente General de ECAT.'); portal(F.tipo); }).catch(silencio);
+        } }, (s ? 'Rechazado · pedir de nuevo ' : 'Solicitar ') + txt.toLowerCase());
+        if (s.estado === 'pendiente') return h('span', { class: 'tag t-pen' }, txt + ': por autorizar');
+        return h('button', { type: 'button', class: 'btn chico', onclick: function () { abrirDoc(s.id); } }, txt + ' (hasta ' + dmy(s.vence) + ')');
+      }
+      function pintar() {
+        vaciar(lista);
+        var q = F.q.toUpperCase();
+        var ds = P.docs.filter(function (d) { return (!F.tipo || d.tipo === F.tipo) && (!q || d.titulo.toUpperCase().indexOf(q) >= 0); });
+        if (!ds.length) lista.appendChild(h('p', { class: 'muted' }, 'No hay documentos con ese filtro.'));
+        ds.slice(0, 80).forEach(function (d) {
+          lista.appendChild(h('div', { class: 'card', style: 'gap:8px' }, h('b', null, d.titulo), h('small', { class: 'muted' }, d.area),
+            h('div', { class: 'fila', style: 'flex-wrap:wrap' }, boton(d, 'ver'), boton(d, 'descargar'))));
+        });
+      }
+      var buscar = inp(F, 'q', { placeholder: 'CIR, OT, fecha o nombre' });
+      buscar.addEventListener('input', pintar);
+      pantalla('ON Empresas', YO.nombre + ' · ' + P.perfil, null, [
+        card('Documentos de ECAT', 'Formatos llenados de los últimos 90 días según tu perfil. Cada vista o descarga la autoriza el Gerente General de ECAT; al autorizarse queda disponible 7 días.',
+          chips(['Todos'].concat(P.tipos.map(function (t) { return NOMBRE_TIPO[t] || t; })), F.tipo ? NOMBRE_TIPO[F.tipo] : 'Todos', function (v) {
+            F.tipo = P.tipos.filter(function (t) { return NOMBRE_TIPO[t] === v; })[0] || ''; pintar(); }),
+          campo('Buscar', buscar)),
+        lista,
+        h('div', { class: 'fila' }, h('button', { type: 'button', class: 'btn sec chico', onclick: alertas }, 'Mis alertas'),
+          h('button', { type: 'button', class: 'btn sec chico', onclick: cambiarClave }, 'Cambiar clave'),
+          h('button', { type: 'button', class: 'btn sec chico', onclick: function () { servidor('salir', TOKEN).catch(silencio); TOKEN = ''; YO = null; guardarLocal('ecat_token_v2', ''); ingreso(); } }, 'Salir'))
+      ]);
+      pintar();
+    }).catch(silencio);
+  }
+  function abrirDoc(id) {
+    accion('Abriendo documento…', servidor('abrirDocumento', TOKEN, { id: id }), function (r) {
+      var bin = atob(r.b64), arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([arr], { type: r.mime }));
+      var bajar = h('a', { class: 'btn', href: url, download: r.nombre }, 'Descargar ' + r.nombre);
+      var caja = h('div', { class: 'modal' }, h('div', { class: 'hoja' },
+        h('h2', { style: 'margin:0;font-size:17px' }, r.nombre),
+        r.accion === 'ver' && /^image\//.test(r.mime) ? h('img', { src: url, alt: r.nombre, style: 'max-width:100%;max-height:60vh;object-fit:contain' }) :
+          r.accion === 'ver' ? h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener' }, 'Abrir PDF') : bajar,
+        h('button', { type: 'button', class: 'btn sec', onclick: function () { caja.remove(); URL.revokeObjectURL(url); } }, 'Cerrar')));
+      document.body.appendChild(caja);
+    }).catch(silencio);
+  }
+
+  function registroInvitado() {
+    var R = { tipoDoc: 'DNI', consentimiento: false };
+    pantalla('Acceso de invitado (beta)', 'Lo aprueba el Gerente General', ingreso, [
+      card('Tus datos', 'Con estos datos el Gerente General revisa tu solicitud.',
+        campo('Apellidos y nombres', inp(R, 'nombre', { autocomplete: 'name' })),
+        h('div', { class: 'dos' }, campo('Documento', sel(R, 'tipoDoc', DOCS)), campo('Número', inp(R, 'dni', { inputmode: 'numeric' }))),
+        campo('Empresa', inp(R, 'empresa', { autocomplete: 'organization' })),
+        campo('Cargo', inp(R, 'cargo', { autocomplete: 'organization-title' })),
+        h('div', { class: 'dos' }, campo('Celular', inp(R, 'celular', { type: 'tel', inputmode: 'tel' })), campo('Correo', inp(R, 'correo', { type: 'email', autocomplete: 'email' })))),
+      card('Firma', 'Aparece en los formatos que generes durante la prueba.', botonFirma(R, 'firma', 'Tu firma')),
+      card('Tu clave', null,
+        h('div', { class: 'dos' }, campo('Clave (6 números)', inp(R, 'clave', { type: 'password', inputmode: 'numeric', autocomplete: 'new-password' })),
+          campo('Repite la clave', inp(R, 'clave2', { type: 'password', inputmode: 'numeric', autocomplete: 'new-password' }))),
+        h('label', { class: 'chk' }, h('input', { type: 'checkbox', onchange: function (ev) { R.consentimiento = ev.target.checked; } }),
+          h('span', null, 'Autorizo a ECAT Networks & Services S.A.C. a usar estos datos, mi selfie y mi ubicación solo para esta prueba. Entiendo que es una versión beta y que cada formato se prueba una sola vez.'))),
+      h('button', { type: 'button', class: 'btn', onclick: enviar }, 'Enviar solicitud')
+    ]);
+    function enviar() {
+      var falta = !R.nombre ? 'Escribe tus apellidos y nombres.' : !R.dni ? 'Escribe tu número de documento.' : !R.empresa ? 'Escribe tu empresa.' : !R.cargo ? 'Escribe tu cargo.' :
+        !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(R.correo || '') ? 'Escribe un correo válido.' : !R.firma ? 'Falta tu firma.' :
+        !/^\d{6}$/.test(R.clave || '') ? 'La clave debe tener 6 números.' : R.clave !== R.clave2 ? 'Las claves no coinciden.' : !R.consentimiento ? 'Marca la autorización.' : '';
+      if (falta) { aviso(falta, true); return; }
+      accion('Enviando solicitud…', servidor('registrarInvitado', R), function () {
+        pantalla('Solicitud enviada', null, ingreso, card('Listo', 'El Gerente General revisará tu solicitud. Cuando la apruebe podrás ingresar con tu documento y tu clave durante 7 días.',
+          h('button', { type: 'button', class: 'btn sec', onclick: function () { ingreso(); } }, 'Volver al ingreso')));
+      }).catch(silencio);
+    }
+  }
+
+  /* =====================================================================
+     Inicio del día
+     ===================================================================== */
+  function esJefe() { return ['jefe', 'coordinador', 'supervisor', 'gerente', 'admin', 'invitado'].indexOf(YO.rol) >= 0; }
+  function esInvitado() { return YO && YO.rol === 'invitado'; }
+  // Invitado: cada formato se prueba una sola vez (el servidor también lo controla).
+  function probar(clave, fn) {
+    return function () {
+      if (esInvitado() && D && D.usos && D.usos[clave]) { aviso('Ya usaste tu prueba de este formato. Como invitado, cada formato se prueba una sola vez.', true); return; }
+      fn.apply(null, arguments);
+    };
+  }
+  function usado(clave) { return esInvitado() && D && D.usos && D.usos[clave]; }
+  function esChofer() { return YO.chofer || ['chofer', 'gerente', 'admin', 'supervisor', 'invitado'].indexOf(YO.rol) >= 0; }
+  function vePanel() { return ['gerente', 'admin', 'ssoma'].indexOf(YO.rol) >= 0 || YO.accesoTotal; }
+
+  function inicio() {
+    if (!TOKEN) { ingreso(); return; }
+    if (YO && YO.rol === 'cliente') { portal(); return; }
+    accion('Cargando…', servidor('datosHoy', TOKEN), function (d) { D = d; YO = d.yo; pintarInicio(); }).catch(function () { if (!TOKEN) ingreso(); });
+  }
+  function recargar(luego) { return servidor('datosHoy', TOKEN).then(function (d) { D = d; YO = d.yo; if (luego) luego(); }); }
+
+  function pintarInicio() {
+    var j = D.jornada, he = D.hechos, items = [];
+    var sub = YO.nombre + ' · ' + (ROL_NOMBRE[YO.rol] || YO.rol);
+    if (esInvitado()) {
+      var nUsos = Object.keys(D.usos || {}).length;
+      items.push(h('div', { class: 'card aviso-amb', style: 'padding:10px 12px' }, h('p', { class: 'muted', style: 'color:#6B4100' },
+        'Modo invitado (beta) · acceso hasta el ' + dmy(D.vence) + '. Cada formato se prueba una sola vez (' + nUsos + ' de 8 usados). Tus pruebas se guardan aparte y no se mezclan con los registros de ECAT.')));
+    }
+    if (!D.asistencia) {
+      items.push(card('Marca tu asistencia', 'Antes de cualquier formato: selfie en el lugar de trabajo. La hora y la ubicación se registran solas.',
+        h('button', { type: 'button', class: 'btn', onclick: probar('asistencia', asistencia) }, 'Marcar asistencia')));
+    } else {
+      items.push(h('div', { class: 'card aviso-ok', style: 'padding:10px 12px' }, h('p', { class: 'muted', style: 'color:#14532D' },
+        '✓ Asistencia ' + D.asistencia.hora + (D.asistencia.lugar ? ' · ' + D.asistencia.lugar : '') + (D.asistencia.revisar ? ' · ' + D.asistencia.revisar : ''))));
+    }
+    D.comoMiembro.filter(function (m) { return !m.firmado; }).forEach(function (m) {
+      items.push(card('Confirma tu cuadrilla', m.jefe + ' te agregó a su cuadrilla de hoy: ' + m.trabajo + '. Al confirmar, tu firma registrada pasa a la charla, el ATS y el PETAR.',
+        h('button', { type: 'button', class: 'btn', onclick: function () {
+          accion('Firmando…', servidor('firmarParticipacion', TOKEN, m.jornadaId), function () { aviso('Participación firmada.'); inicio(); }).catch(silencio);
+        } }, 'Confirmo y firmo')));
+    });
+    if (D.asistencia && esJefe()) {
+      items.push(h('p', { class: 'sec-t' }, 'Cuadrilla (lo llena el jefe)'));
+      var pendFirma = j ? j.miembros.filter(function (m) { return m.estado === 'miembro' && !m.firmado; }).length : 0;
+      items.push(tarea('Mi cuadrilla', j ? j.trabajo + ' · ' + j.miembros.filter(function (m) { return m.estado === 'miembro'; }).length + ' integrantes' + (pendFirma ? ' · ' + pendFirma + ' sin firmar' : '') : 'Datos del trabajo y compañeros',
+        j ? (pendFirma ? PEN('Firmas') : OK('Lista')) : PEN(), probar('cuadrilla', cuadrilla)));
+      if (j) {
+        items.push(tarea('Charla de 5 minutos', 'Foto del formato llenado a mano', he.J_CHARLA ? OK('Subida') : PEN('Obligatorio'), probar('charla', charla), he.J_CHARLA ? '' : 'destacada'));
+        items.push(tarea('Escenarios y ATS', 'Marca los escenarios y sube la foto del ATS', he.J_ATS ? OK('Subido') : PEN('Obligatorio'), probar('ats', ats), he.J_ATS ? '' : 'destacada'));
+        var pets = D.petars || [];
+        var estPetar = pets.length ? (pets.every(function (p) { return p.estado === 'autorizado'; }) ? OK('Autorizado') : (pets.some(function (p) { return p.estado === 'rechazado'; }) ? ['Rechazado', 't-mal'] : PEN('Por autorizar'))) : null;
+        items.push(tarea('PETAR', 'Trabajo en altura o izaje', estPetar, usado('petar') ? function () { aviso('Ya usaste tu prueba de PETAR. ' + (estPetar ? 'Estado: ' + estPetar[0] + '.' : ''), true); } : petar));
+      }
+    }
+    if (D.asistencia) {
+      items.push(h('p', { class: 'sec-t' }, 'Individual'));
+      items.push(tarea('Mi check list de EPP', 'Cada uno revisa sus propios EPP', he.EPP ? OK() : PEN(), probar('epp', epp)));
+      if (esChofer()) {
+        var pendVeh = D.faltantes.length;
+        items.push(tarea('Check list vehicular', 'Diario: fluidos, frenos y llantas · semanal obligatorio', he.VEH_DIA ? (pendVeh ? ['Con faltantes', 't-mal'] : OK()) : (usado('vehicular') ? OK('Probado') : PEN()), probar('vehicular', vehicular)));
+      }
+    }
+    items.push(h('p', { class: 'sec-t' }, 'Emergencias'));
+    items.push(h('button', { type: 'button', class: 'sos', onclick: probar('accidente', accidente) }, esInvitado() ? 'Reportar accidente o incidente (prueba)' : 'Reportar accidente o incidente'));
+    items.push(h('p', { class: 'sec-t' }, 'Mi cuenta'));
+    if (vePanel()) items.push(tarea(YO.rol === 'ssoma' ? 'Panel SSOMA' : 'Panel de Gerencia', 'Validaciones, autorizaciones, alertas y reportes', D.alertas ? PEN(D.alertas + ' alertas') : null, panelG));
+    else items.push(tarea('Mis alertas', null, D.alertas ? PEN(D.alertas + ' nuevas') : null, alertas));
+    items.push(h('div', { class: 'fila' }, h('button', { type: 'button', class: 'btn sec chico', onclick: cambiarClave }, 'Cambiar clave'),
+      h('button', { type: 'button', class: 'btn sec chico', onclick: function () { servidor('salir', TOKEN).catch(silencio); TOKEN = ''; guardarLocal('ecat_token_v2', ''); ingreso(); } }, 'Salir')));
+    pantalla('Hoy · ' + dmy(D.hoy), sub, null, items, YO.rol === 'gerente' ? 'gerencia' : '');
+  }
+
+  /* ---------- asistencia ---------- */
+  function asistencia() {
+    var A = { lugar: '' }, gps = null, estadoGps = h('p', { class: 'muted' }, 'Buscando tu ubicación…');
+    var lugarBox = h('div', { hidden: true }, campo('No se pudo leer el GPS. ¿Dónde estás?', inp(A, 'lugar', { placeholder: 'Distrito y dirección o referencia' })));
+    pantalla('Mi asistencia', dmy(D.hoy), inicio, [
+      card('Selfie en el lugar de trabajo', 'Toma la foto con tu rostro visible. La app registra la hora y la ubicación.',
+        tomaFoto(A, 'foto', { texto: 'Tomar selfie', camara: 'user' }), estadoGps, lugarBox),
+      h('button', { type: 'button', class: 'btn', onclick: enviar }, 'Confirmar asistencia')
+    ]);
+    ubicar().then(function (p) {
+      gps = p;
+      if (p) estadoGps.textContent = 'Ubicación registrada (±' + Math.round(p.prec) + ' m).';
+      else { estadoGps.textContent = 'No se pudo obtener la ubicación (revisa el permiso de ubicación del navegador).'; lugarBox.hidden = false; }
+    });
+    function enviar() {
+      if (!A.foto) { aviso('Toma tu selfie.', true); return; }
+      if (!gps && !A.lugar) { lugarBox.hidden = false; aviso('Escribe dónde estás.', true); return; }
+      accion('Registrando asistencia…', servidor('marcarAsistencia', TOKEN, { foto: A.foto, lat: gps ? gps.lat : '', lng: gps ? gps.lng : '', prec: gps ? gps.prec : '', lugar: A.lugar }),
+        function () { aviso('Asistencia registrada.'); inicio(); }).catch(silencio);
+    }
+  }
+
+  /* ---------- mi cuadrilla ---------- */
+  function cuadrilla() {
+    var j = D.jornada || {};
+    var J = { area: j.area || (AREAS_TRABAJO.indexOf(YO.area) >= 0 ? YO.area : ''), cir: j.cir || '', ot: j.ot || '', cliente: j.cliente || 'ON Empresas', ubicacion: j.ubicacion || '', placa: j.placa || '' };
+    var miembros = {}, inas = [];
+    (j.miembros || []).forEach(function (m) { if (m.estado === 'miembro') miembros[m.dni] = true; else if (m.estado === 'inasistencia') inas.push({ dni: m.dni, nombre: m.nombre, motivo: m.motivo, detalle: m.detalle }); });
+    var conAsis = (D.conAsistencia || []).filter(function (p) { return p.dni !== YO.dni; });
+    var listaBox = h('div', { style: 'display:flex;flex-direction:column;gap:8px' });
+    var inasBox = h('div', { style: 'display:flex;flex-direction:column;gap:8px' });
+    function pintarLista() {
+      vaciar(listaBox);
+      if (!conAsis.length) listaBox.appendChild(h('p', { class: 'muted' }, 'Aún nadie más marcó asistencia hoy. Pide a tus compañeros que la marquen y toca "Actualizar".'));
+      conAsis.forEach(function (p) {
+        var on = !!miembros[p.dni];
+        var m = (j.miembros || []).filter(function (x) { return x.dni === p.dni; })[0];
+        listaBox.appendChild(h('button', { type: 'button', class: 'opc' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: function () { if (on) delete miembros[p.dni]; else miembros[p.dni] = true; pintarLista(); } },
+          h('span', { class: 'caja' }, on ? '✓' : ''), h('span', { style: 'flex:1' }, h('b', null, p.nombre), h('small', null, p.puesto + ' · asistencia ' + p.hora)),
+          m && m.estado === 'miembro' ? h('span', { class: 'tag ' + (m.firmado ? 't-ok' : 't-pen') }, m.firmado ? 'Firmó' : 'Sin firmar') : null));
+      });
+      listaBox.appendChild(h('button', { type: 'button', class: 'btn sec chico', onclick: function () {
+        recargar(function () { conAsis = (D.conAsistencia || []).filter(function (p) { return p.dni !== YO.dni; }); j = D.jornada || j; pintarLista(); aviso('Lista actualizada.'); }).catch(function (e) { aviso(e.message, true); });
+      } }, 'Actualizar'));
+    }
+    function pintarInas() {
+      vaciar(inasBox);
+      inas.forEach(function (x, i) {
+        inasBox.appendChild(h('div', { class: 'card aviso-amb', style: 'gap:8px' },
+          h('div', { class: 'fila' }, h('b', { style: 'flex:1' }, x.nombre), h('button', { type: 'button', class: 'btn sec chico', style: 'flex:none', 'aria-label': 'Quitar inasistencia de ' + x.nombre, onclick: function () { inas.splice(i, 1); pintarInas(); } }, 'Quitar')),
+          chips(MOTIVOS, x.motivo, function (v) { x.motivo = v; }),
+          campo('Detalle', inp(x, 'detalle', { placeholder: 'Ej.: avisó a las 06:30 por WhatsApp' }))));
+      });
+      var sinAsis = (D.personas || []).filter(function (p) { return p.dni !== YO.dni && !conAsis.some(function (c) { return c.dni === p.dni; }) && !inas.some(function (x) { return x.dni === p.dni; }); });
+      var N = { dni: '' };
+      if (sinAsis.length) inasBox.appendChild(h('div', { class: 'fila' }, sel(N, 'dni', sinAsis.map(function (p) { return [p.dni, p.nombre]; }), 'Compañero que faltó…'),
+        h('button', { type: 'button', class: 'btn sec chico', style: 'flex:none', onclick: function () {
+          var p = sinAsis.filter(function (x) { return x.dni === N.dni; })[0];
+          if (!p) { aviso('Elige a la persona.', true); return; }
+          inas.push({ dni: p.dni, nombre: p.nombre, motivo: '', detalle: '' }); pintarInas();
+        } }, 'Agregar')));
+    }
+    pintarLista(); pintarInas();
+    pantalla('Mi cuadrilla', 'Jefe: ' + YO.nombre, inicio, [
+      card('Datos del trabajo', null,
+        campo('Área', sel(J, 'area', AREAS_TRABAJO, 'Elige…')),
+        h('div', { class: 'dos' }, campo('CIR', inp(J, 'cir', { inputmode: 'numeric' })), campo('OT', inp(J, 'ot'))),
+        h('p', { class: 'muted' }, 'Si hay CIR y OT, la carpeta se nombra con el CIR.'),
+        campo('Cliente', inp(J, 'cliente')),
+        campo('Ubicación del trabajo', inp(J, 'ubicacion', { placeholder: 'Distrito y dirección' })),
+        campo('Vehículo', sel(J, 'placa', D.vehiculos.map(function (v) { return [v.placa, v.placa + ' · ' + v.tipo]; }), 'Sin vehículo'))),
+      card('Compañeros de hoy', 'Solo aparecen quienes marcaron asistencia. Cada uno confirma y firma en su propio celular.', listaBox),
+      card('Inasistencias', 'Si un compañero programado no vino, regístralo con el motivo para continuar.', inasBox),
+      h('button', { type: 'button', class: 'btn', onclick: guardar }, 'Guardar cuadrilla')
+    ]);
+    function guardar() {
+      if (!J.area) { aviso('Elige el área.', true); return; }
+      if (!J.ubicacion) { aviso('Escribe la ubicación.', true); return; }
+      var sinMotivo = inas.filter(function (x) { return !x.motivo; })[0];
+      if (sinMotivo) { aviso('Elige el motivo de la inasistencia de ' + sinMotivo.nombre + '.', true); return; }
+      var datos = { area: J.area, cir: J.cir, ot: J.ot, cliente: J.cliente, ubicacion: J.ubicacion, placa: J.placa, miembros: Object.keys(miembros), inasistencias: inas };
+      accion('Guardando cuadrilla…', servidor('guardarJornada', TOKEN, datos), function () { aviso('Cuadrilla guardada. Tus compañeros ya pueden firmar.'); inicio(); }).catch(silencio);
+    }
+  }
+  function lineaMiembros() {
+    var j = D.jornada;
+    var ms = j.miembros.filter(function (m) { return m.estado === 'miembro'; });
+    return ms.map(function (m) {
+      return h('div', { class: 'persona' }, h('span', { class: 'tx' }, h('b', null, m.nombre), h('small', null, m.firmado ? 'Firmó ' + (m.firmadoEl || '').slice(11) : 'Aún no confirma en su celular')),
+        h('span', { class: 'tag ' + (m.firmado ? 't-ok' : 't-pen') }, m.firmado ? 'Firmó' : 'Pendiente'));
+    });
+  }
+
+  /* ---------- charla de 5 minutos ---------- */
+  function charla() {
+    var j = D.jornada;
+    var C = { tipo: 'Charla', tema: D.tema.tema, puntos: (D.tema.puntos || []).join('\n') };
+    var temaBox = h('div', { style: 'display:flex;flex-direction:column;gap:8px' });
+    function pintarTema() {
+      vaciar(temaBox);
+      if (C.tema) {
+        temaBox.appendChild(h('b', { style: 'font-size:17px' }, C.tema));
+        if (C.puntos) temaBox.appendChild(h('ul', { style: 'margin:0;padding-left:18px;font-size:14.5px' }, C.puntos.split('\n').filter(String).map(function (p) { return h('li', null, p); })));
+        temaBox.appendChild(h('p', { class: 'muted' }, D.tema.propio ? 'Tema elegido por ti para tu cuadrilla.' : (D.tema.definidoPor ? 'Fijado por ' + D.tema.definidoPor + ' para todas las cuadrillas.' : 'Tema elegido por ti.')));
+      } else temaBox.appendChild(h('p', { class: 'muted', style: 'color:#8A5200;font-weight:600' }, 'SSOMA o Gerencia aún no fijan el tema de hoy. Elige uno.'));
+      temaBox.appendChild(h('details', null, h('summary', { style: 'cursor:pointer;font-weight:600;color:#0B4F9E;min-height:32px' }, 'Cambiar tema para mi cuadrilla'),
+        h('div', { style: 'display:flex;flex-direction:column;gap:6px;margin-top:8px' }, TEMAS.filter(function (t) { return !t.a || t.a === j.area; }).map(function (t) {
+          return h('button', { type: 'button', class: 'opc', onclick: function () {
+            accion('Guardando tema…', servidor('definirTema', TOKEN, { tema: t.t, puntos: t.p.join('\n') }), function (r) { D.tema = r; C.tema = r.tema; C.puntos = r.puntos.join('\n'); pintarTema(); }).catch(silencio);
+          } }, h('span', null, h('b', null, t.t)));
+        }))));
+    }
+    pintarTema();
+    pantalla('Charla de 5 minutos', j.trabajo, inicio, [
+      h('div', { class: 'card aviso-amb' }, h('p', { class: 'muted', style: 'color:#6B4000' }, 'ON pide por ahora la charla llenada a mano en el formato SIG-FOR-01. Llénala en campo, que todos firmen, y sube aquí la foto nítida de la hoja.')),
+      card('Tema del día', null, temaBox),
+      card('Tipo de registro', null, chips(TIPOS_CHARLA, C.tipo, function (v) { C.tipo = v; })),
+      card('Asistentes', 'Los que confirmaron en Mi cuadrilla.', lineaMiembros()),
+      card('Foto del formato firmado', 'La hoja completa, con buena luz y sin sombras.', tomaFoto(C, 'foto', { texto: 'Tomar foto de la hoja', documento: true })),
+      h('button', { type: 'button', class: 'btn', onclick: guardar }, 'Guardar charla')
+    ]);
+    function guardar() {
+      if (!C.tema) { aviso('Elige el tema de la charla.', true); return; }
+      if (!C.foto) { aviso('Falta la foto del formato.', true); return; }
+      accion('Subiendo charla…', servidor('guardarCharla', TOKEN, { tipo: C.tipo, tema: C.tema, foto: C.foto, nitida: !!C.fotoNitida }), function () { aviso('Charla registrada.'); inicio(); }).catch(silencio);
+    }
+  }
+
+  /* ---------- escenarios y ATS ---------- */
+  function ats() {
+    var j = D.jornada;
+    var A = { area: j.area || 'Planta externa', marcados: {} };
+    var escenarios = D.escenarios.slice();
+    var lista = h('div', { style: 'display:flex;flex-direction:column;gap:8px' });
+    var resumen = h('div');
+    var tabs = h('div', { class: 'tabs', role: 'tablist' });
+    function pintarTabs() {
+      vaciar(tabs);
+      AREAS_ESCENARIO.forEach(function (a) {
+        tabs.appendChild(h('button', { type: 'button', role: 'tab', class: A.area === a ? 'on' : '', 'aria-selected': A.area === a ? 'true' : 'false', onclick: function () { A.area = a; pintarTabs(); pintar(); } },
+          ({ 'Planta externa': 'Planta ext.', 'Obras civiles': 'Obras civ.', 'Inspección & Diseño': 'Insp. & Dis.', 'Comunes': 'Comunes' })[a]));
+      });
+    }
+    function pintar() {
+      vaciar(lista);
+      escenarios.filter(function (e) { return e.area === A.area; }).forEach(function (e) {
+        var on = !!A.marcados[e.id];
+        lista.appendChild(h('button', { type: 'button', class: 'opc' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: function () { if (on) delete A.marcados[e.id]; else A.marcados[e.id] = true; pintar(); } },
+          h('span', { class: 'caja' }, on ? '✓' : ''), h('span', null, h('b', null, e.titulo), h('small', null, 'Peligro: ' + e.peligro), h('small', null, 'Control: ' + e.control),
+            e.petar ? h('span', { class: 'alto' }, 'Requiere PETAR de ' + e.petar) : null, e.estado === 'propuesto' ? h('span', { class: 'alto' }, 'Nuevo · en revisión de SSOMA') : null)));
+      });
+      var ids = Object.keys(A.marcados), pet = {};
+      escenarios.forEach(function (e) { if (A.marcados[e.id] && e.petar) pet[e.petar] = true; });
+      vaciar(resumen);
+      resumen.appendChild(h('p', { class: 'muted' }, ids.length + ' escenarios marcados' + (Object.keys(pet).length ? ' · requiere PETAR de ' + Object.keys(pet).join(' y ') : '')));
+    }
+    var N = { area: A.area };
+    var nuevo = h('details', null, h('summary', { style: 'cursor:pointer;font-weight:600;color:#0B4F9E;min-height:32px' }, '+ Agregar un escenario que no está en la lista'),
+      h('div', { style: 'display:flex;flex-direction:column;gap:8px;margin-top:8px' },
+        campo('Área', sel(N, 'area', AREAS_ESCENARIO)),
+        campo('¿Qué encontraste?', inp(N, 'titulo')), campo('Peligro / riesgo', inp(N, 'peligro')), campo('Control', inp(N, 'control')),
+        h('button', { type: 'button', class: 'btn sec', onclick: function () {
+          accion('Agregando…', servidor('proponerEscenario', TOKEN, N), function (e) {
+            escenarios.push(e); A.marcados[e.id] = true; A.area = e.area; N.titulo = N.peligro = N.control = ''; pintarTabs(); pintar(); aviso('Agregado a tu ATS. SSOMA lo revisará para el catálogo.');
+          }).catch(silencio);
+        } }, 'Agregar a mi ATS')));
+    pintarTabs(); pintar();
+    pantalla('Escenarios y ATS', j.trabajo, inicio, [
+      h('div', { class: 'card aviso-amb' }, h('p', { class: 'muted', style: 'color:#6B4000' }, 'ON pide por ahora el ATS (SST-REG-038) llenado a mano. Marca aquí lo que encuentras en el sitio, llena el formato en papel con la cuadrilla y sube la foto nítida.')),
+      card('¿Qué encuentras hoy en el sitio?', 'Marca todos los escenarios que apliquen, de cualquier área.', tabs, lista, nuevo),
+      card('Foto del ATS firmado', null, resumen, tomaFoto(A, 'foto', { texto: 'Tomar foto del ATS', documento: true })),
+      h('button', { type: 'button', class: 'btn', onclick: guardar }, 'Guardar ATS')
+    ]);
+    function guardar() {
+      var ids = Object.keys(A.marcados);
+      if (!ids.length) { aviso('Marca al menos un escenario.', true); return; }
+      if (!A.foto) { aviso('Falta la foto del ATS.', true); return; }
+      accion('Subiendo ATS…', servidor('guardarAts', TOKEN, { escenarios: ids, foto: A.foto, nitida: !!A.fotoNitida }), function (r) {
+        aviso('ATS registrado.');
+        if (r.petar && r.petar.length) recargar(function () { petar(r.petar[0]); }).catch(function () { inicio(); });
+        else inicio();
+      }).catch(silencio);
+    }
+  }
+
+  /* ---------- PETAR ---------- */
+  function petar(tipoInicial) {
+    var j = D.jornada;
+    var P = { tipo: tipoInicial === 'izaje' ? 'izaje' : 'altura', resp: {}, notas: {}, epp: {}, descripcion: '' };
+    var cuerpo = h('div', { style: 'display:flex;flex-direction:column;gap:12px' });
+    function def() { return P.tipo === 'izaje' ? PETAR.PETIZA : PETAR.PETALT; }
+    function pintar() {
+      var D2 = def(); vaciar(cuerpo);
+      P.resp = {}; P.notas = {}; P.epp = {}; D2.eppDef.forEach(function (i) { P.epp[D2.epp[i]] = true; });
+      var estado = (D.petars || []).filter(function (p) { return p.tipo === P.tipo; })[0];
+      if (estado) cuerpo.appendChild(h('div', { class: 'card ' + (estado.estado === 'autorizado' ? 'aviso-ok' : estado.estado === 'rechazado' ? 'aviso-mal' : 'aviso-amb') },
+        h('b', null, 'PETAR de ' + estado.tipo + ': ' + estado.estado.toUpperCase()), h('p', { class: 'muted' }, estado.resueltoPor ? 'Por ' + estado.resueltoPor + (estado.comentario ? ': ' + estado.comentario : '') : 'Esperando autorización de SSOMA o del Gerente General.'),
+        h('button', { type: 'button', class: 'btn sec chico', onclick: function () { recargar(function () { petar(P.tipo); }).catch(function (e) { aviso(e.message, true); }); } }, 'Actualizar estado')));
+      cuerpo.appendChild(card('Descripción del trabajo', null, txa(P, 'descripcion', { rows: 2, placeholder: 'Ej.: tendido aéreo en postes de la Av. …' })));
+      cuerpo.appendChild(card('Lista de verificación', D2.nota + ' Nada viene marcado: verifica cada punto en el lugar.', D2.lista.map(function (it, i) {
+        var o = P.resp;
+        return h('div', { style: 'display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid #EDF0F5' }, h('span', { style: 'font-size:14px' }, (i + 1) + '. ' + it.t),
+          seg(['SÍ', 'NO', 'N/A'], { 'SÍ': 'si', 'NO': 'no', 'N/A': 'na' }, o, it.t, it.t),
+          it.pide ? inp(P.notas, it.t, { placeholder: it.ph || 'Detalle' }) : null);
+      })));
+      cuerpo.appendChild(card('EPP requerido', null, h('div', { class: 'chips' }, D2.epp.map(function (e) {
+        var b = h('button', { type: 'button', class: P.epp[e] ? 'on' : '', onclick: function () { P.epp[e] = !P.epp[e]; b.className = P.epp[e] ? 'on' : ''; } }, e); return b;
+      }))));
+      cuerpo.appendChild(card('Personal', 'Los que confirmaron en Mi cuadrilla.', lineaMiembros()));
+      cuerpo.appendChild(card('Foto (opcional)', 'Si llenaste también el PETAR en papel, sube su foto.', tomaFoto(P, 'foto', { texto: 'Foto del PETAR en papel', documento: true })));
+      cuerpo.appendChild(h('button', { type: 'button', class: 'btn', onclick: solicitar }, estado ? 'Volver a solicitar autorización' : 'Solicitar autorización'));
+    }
+    pintar();
+    pantalla('PETAR', j.trabajo, inicio, [card('Tipo de permiso', null, chips(['Trabajo en altura', 'Izaje de carga'], P.tipo === 'izaje' ? 'Izaje de carga' : 'Trabajo en altura', function (v) { P.tipo = v === 'Izaje de carga' ? 'izaje' : 'altura'; pintar(); })), cuerpo]);
+    function solicitar() {
+      var D2 = def();
+      var falta = D2.lista.filter(function (it) { return !P.resp[it.t]; })[0];
+      if (falta) { aviso('Falta responder: ' + falta.t, true); return; }
+      if (D2.lista.some(function (it) { return P.resp[it.t] === 'NO'; })) { aviso('Hay puntos en NO: corrígelos antes de solicitar la autorización.', true); return; }
+      accion('Enviando PETAR…', servidor('solicitarPetar', TOKEN, { tipo: P.tipo, respuestas: P.resp, notas: P.notas, epp: Object.keys(P.epp).filter(function (k) { return P.epp[k]; }), descripcion: P.descripcion, foto: P.foto || '' }),
+        function () { aviso('PETAR enviado: espera la autorización de SSOMA.'); inicio(); }).catch(silencio);
+    }
+  }
+
+  /* ---------- EPP individual ---------- */
+  function epp() {
+    var E = { resp: {}, obs: '' };
+    var lista = h('div');
+    function pintar() {
+      vaciar(lista);
+      EPP_ITEMS.forEach(function (it) { lista.appendChild(h('div', { class: 'item' }, h('span', null, it), seg(['B', 'M', 'NT'], { B: 'b', M: 'm', NT: 'nt' }, E.resp, it, it))); });
+    }
+    pintar();
+    pantalla('Mi check list de EPP', YO.nombre, inicio, [
+      card(null, 'B = bueno, M = malo, NT = no tengo. Lo que marques en M o NT genera una solicitud de reposición.',
+        h('button', { type: 'button', class: 'btn sec', onclick: function () { EPP_ITEMS.forEach(function (it) { E.resp[it] = 'B'; }); pintar(); } }, 'Todo en buen estado'), lista,
+        campo('Observaciones', txa(E, 'obs', { rows: 2 }))),
+      h('p', { class: 'muted' }, 'Se firma con tu firma registrada.'),
+      h('button', { type: 'button', class: 'btn', onclick: function () {
+        var falta = EPP_ITEMS.filter(function (it) { return !E.resp[it]; })[0];
+        if (falta) { aviso('Falta marcar: ' + falta, true); return; }
+        accion('Guardando…', servidor('guardarEpp', TOKEN, { respuestas: E.resp, obs: E.obs }), function (r) {
+          aviso(r.malos.length ? 'Guardado. Se pidió reposición de ' + r.malos.length + ' EPP.' : 'Check list de EPP guardado.'); inicio();
+        }).catch(silencio);
+      } }, 'Firmar y guardar')
+    ]);
+  }
+
+  /* ---------- check list vehicular ---------- */
+  function vehicular() {
+    var placaJ = (D.jornada && D.jornada.placa) || D.placaDelDia || '';
+    var V = { placa: placaJ || '', revision: 'diaria', km: '', resp: {}, obs: '' };
+    var cuerpo = h('div', { style: 'display:flex;flex-direction:column;gap:12px' });
+    function pintar() {
+      vaciar(cuerpo);
+      if (!V.placa) { cuerpo.appendChild(h('p', { class: 'muted' }, 'Elige el vehículo.')); return; }
+      var ult = D.semanalVehiculo[V.placa];
+      cuerpo.appendChild(h('div', { class: 'tabs', role: 'tablist' }, ['diaria', 'semanal'].map(function (r) {
+        return h('button', { type: 'button', role: 'tab', class: V.revision === r ? 'on' : '', 'aria-selected': V.revision === r ? 'true' : 'false', onclick: function () { V.revision = r; V.resp = {}; pintar(); } },
+          r === 'diaria' ? 'Diaria · antes de salir' : 'Semanal · obligatoria');
+      })));
+      cuerpo.appendChild(h('div', { class: 'card ' + (ult ? 'aviso-ok' : 'aviso-amb'), style: 'padding:10px 12px' }, h('p', { class: 'muted' },
+        ult ? 'Revisión semanal hecha el ' + dmy(ult) + '.' : 'La revisión semanal de ' + V.placa + ' no se hizo en los últimos 7 días: es obligatoria.')));
+      var items = V.revision === 'diaria' ? VEH_DIA : VEH_SEM;
+      cuerpo.appendChild(card('Revisión ' + V.revision, null, campo('Kilometraje', inp(V, 'km', { inputmode: 'numeric' })),
+        items.map(function (it) { return h('div', { class: 'item' }, h('span', null, it), seg(['B', 'M'], { B: 'b', M: 'm' }, V.resp, it, it)); }),
+        campo('Observaciones', txa(V, 'obs', { rows: 2 }))));
+      cuerpo.appendChild(h('button', { type: 'button', class: 'btn', onclick: guardar }, 'Firmar y guardar'));
+      var falt = D.faltantes.filter(function (f) { return f.placa === V.placa; });
+      if (falt.length) cuerpo.appendChild(card('Faltantes pendientes de ' + V.placa, 'No bloquean tu jornada. Cuando se corrija, márcalo como subsanado con una foto.', falt.map(function (f) {
+        var S = {};
+        return h('div', { class: 'card aviso-mal', style: 'gap:8px' }, h('b', null, f.item), h('small', { class: 'muted' }, 'Reportado el ' + dmy(f.fecha) + ' (revisión ' + f.revision + ')'),
+          tomaFoto(S, 'foto', { texto: 'Foto de la corrección' }),
+          h('button', { type: 'button', class: 'btn sec chico', onclick: function () {
+            if (!S.foto) { aviso('Toma la foto de la corrección.', true); return; }
+            accion('Guardando…', servidor('subsanarFaltante', TOKEN, { id: f.id, foto: S.foto }), function () { aviso('Marcado como subsanado.'); recargar(pintar); }).catch(silencio);
+          } }, 'Marcar como subsanado'));
+      })));
+      var vig = D.vigencias.filter(function (v) { return v.ref === V.placa; });
+      cuerpo.appendChild(card('Vigencias de ' + V.placa, null, VIGENCIAS_VEH.map(function (t) {
+        var v = vig.filter(function (x) { return x.tipo === t; })[0];
+        return filaVigencia(t, V.placa, v, pintar);
+      }), YO.licencia ? filaVigencia('Licencia de conducir', YO.dni, D.vigencias.filter(function (x) { return x.tipo === 'Licencia de conducir' && x.ref === YO.dni; })[0], pintar) : null));
+    }
+    pintar();
+    pantalla('Check list vehicular', 'SIG-FOR-09 · ' + YO.nombre, inicio, [
+      card('Vehículo', null, sel(V, 'placa', D.vehiculos.map(function (v) { return [v.placa, v.placa + ' · ' + v.tipo]; }), 'Elige…', function () { V.resp = {}; pintar(); })), cuerpo]);
+    function guardar() {
+      var items = V.revision === 'diaria' ? VEH_DIA : VEH_SEM;
+      var falta = items.filter(function (it) { return !V.resp[it]; })[0];
+      if (falta) { aviso('Falta marcar: ' + falta, true); return; }
+      accion('Guardando…', servidor('guardarVehicular', TOKEN, { placa: V.placa, revision: V.revision === 'semanal' ? 'semanal' : 'diaria', km: V.km, respuestas: V.resp, obs: V.obs }), function (r) {
+        aviso(r.faltantes.length ? 'Guardado. ' + r.faltantes.length + ' faltante(s) reportado(s); no bloquea tu jornada.' : 'Check list guardado: vehículo operativo.');
+        recargar(function () { V.resp = {}; pintar(); });
+      }).catch(silencio);
+    }
+  }
+  function filaVigencia(tipo, ref, v, luego) {
+    var U = { vence: v && v.vence || '' };
+    var estado = !v || !v.vence ? ['Sin fecha', 't-pen'] : v.dias < 0 ? ['Vencido', 't-mal'] : v.dias <= 30 ? ['Vence ' + dmy(v.vence), 't-pen'] : ['Vence ' + dmy(v.vence), 't-ok'];
+    var form = h('div', { hidden: true, style: 'display:flex;flex-direction:column;gap:8px;margin-top:6px' },
+      campo('Nueva fecha de vencimiento', inp(U, 'vence', { type: 'date' })), tomaFoto(U, 'foto', { texto: 'Foto del documento', documento: true }),
+      h('button', { type: 'button', class: 'btn sec chico', onclick: function () {
+        if (!U.vence) { aviso('Indica la fecha.', true); return; }
+        accion('Guardando…', servidor('actualizarVigencia', TOKEN, { tipo: tipo, ref: ref, vence: U.vence, foto: U.foto || '' }), function (lista) { D.vigencias = lista; aviso('Vigencia actualizada.'); if (luego) luego(); }).catch(silencio);
+      } }, 'Guardar'));
+    return h('div', { style: 'padding:8px 0;border-top:1px solid #EDF0F5' }, h('div', { class: 'fila' }, h('span', { style: 'flex:1;font-size:14.5px' }, tipo), h('span', { class: 'tag ' + estado[1] }, estado[0]),
+      h('button', { type: 'button', class: 'btn sec chico', style: 'flex:none', onclick: function () { form.hidden = !form.hidden; } }, 'Actualizar')), form);
+  }
+
+  /* ---------- accidentes e incidentes ---------- */
+  function accidente() {
+    var X = { tipo: 'acc', afectadoDni: '', afectado: '', lesion: '', parte: '', descripcion: '', f1: '', f2: '', f3: '' }, gps = null;
+    var tercero = h('div', { hidden: true }, campo('Nombre del afectado', inp(X, 'afectado')));
+    ubicar().then(function (p) { gps = p; });
+    var personas = (D && D.personas) || [];
+    pantalla('Reportar accidente o incidente', 'SST-P-12 · lo puede hacer cualquier persona de ECAT', inicio, [
+      card('¿Qué pasó?', null, chips(['Accidente con lesionado', 'Incidente sin lesionado', 'Acto o condición insegura'], 'Accidente con lesionado', function (v) {
+        X.tipo = v.indexOf('Accidente') === 0 ? 'acc' : v.indexOf('Incidente') === 0 ? 'inc' : 'acto';
+      })),
+      card(null, null,
+        campo('Persona afectada', sel(X, 'afectadoDni', personas.map(function (p) { return [p.dni, p.nombre]; }).concat([['otro', 'Tercero / no es de ECAT'], ['ninguno', 'Ninguna']]), 'Elige…', function (v) { tercero.hidden = v !== 'otro'; })),
+        tercero,
+        h('div', { class: 'dos' }, campo('Tipo de lesión', sel(X, 'lesion', LESIONES, '—')), campo('Parte del cuerpo', sel(X, 'parte', PARTES, '—'))),
+        campo('¿Cómo ocurrió?', txa(X, 'descripcion', { rows: 3 })),
+        tomaFoto(X, 'f1', { texto: 'Foto 1 (lugar o lesión)' }), tomaFoto(X, 'f2', { texto: 'Foto 2 (opcional)' }), tomaFoto(X, 'f3', { texto: 'Foto 3 (opcional)' })),
+      h('button', { type: 'button', class: 'btn rojo', onclick: enviar }, 'Enviar reporte'),
+      h('p', { class: 'muted' }, 'Llega al instante al Gerente General (alerta y correo) y a SSOMA.')
+    ], 'urgente');
+    function enviar() {
+      if (!X.descripcion) { aviso('Describe qué pasó.', true); return; }
+      var datos = { tipo: X.tipo, afectadoDni: X.afectadoDni === 'otro' || X.afectadoDni === 'ninguno' ? '' : X.afectadoDni, afectado: X.afectado, lesion: X.lesion, parte: X.parte,
+        descripcion: X.descripcion, lat: gps ? gps.lat : '', lng: gps ? gps.lng : '', fotos: [X.f1, X.f2, X.f3].filter(String) };
+      accion('Enviando reporte…', servidor('reportarAccidente', TOKEN, datos), function (r) { if (r.tipo === 'acc') sctr(r); else { aviso('Reporte enviado.'); inicio(); } }).catch(silencio);
+    }
+  }
+  function sctr(r) {
+    var S = { codigoSctr: '', clinica: '' };
+    var p = (D.personas || []).filter(function (x) { return x.dni === r.afectadoDni; })[0];
+    pantalla('Atención SCTR · MAPFRE', 'Reporte ' + r.id + ' enviado', inicio, [
+      h('div', { class: 'card ' + (r.enSctr ? 'aviso-ok' : 'aviso-amb') }, h('p', { class: 'muted' }, r.enSctr ? (r.afectado + ' figura en el SCTR del mes (' + r.enSctr + ').') : 'No se pudo confirmar si el afectado figura en el SCTR del mes. Llama igual a la central e indícalo.')),
+      card('1. Llama de inmediato a la Central de Emergencia MAPFRE (SI-24)', null,
+        h('div', { class: 'dos' }, h('a', { class: 'tel', href: 'tel:+5112133333' }, '213-3333', h('small', null, 'Opción 1 · Lima')), h('a', { class: 'tel', href: 'tel:080111133' }, '0801-1-1133', h('small', null, 'Provincias')))),
+      card('2. Informa a la central', null, h('p', { style: 'margin:0;font-size:15px;line-height:1.6' },
+        'Empresa: ECAT NETWORKS & SERVICES S.A.C.', h('br'), 'Trabajador: ' + (r.afectado || '—'), h('br'), 'DNI: ' + (r.afectadoDni || '—'), h('br'),
+        'Lesión y lugar: lo que registraste en el reporte.')),
+      card('3. Anota lo que te indica la central', null, campo('Código de autorización', inp(S, 'codigoSctr')), campo('Clínica indicada', inp(S, 'clinica')),
+        h('button', { type: 'button', class: 'btn', onclick: function () {
+          accion('Guardando…', servidor('actualizarAccidente', TOKEN, { id: r.id, codigoSctr: S.codigoSctr, clinica: S.clinica }), function () { aviso('Datos de atención guardados.'); }).catch(silencio);
+        } }, 'Guardar')),
+      card('4. En la clínica', 'Presenta el Formato N° 1 de MAPFRE (solicitud de atención médica) y el DNI del trabajador.'),
+      h('button', { type: 'button', class: 'btn sec', onclick: inicio }, 'Volver al inicio')
+    ], 'urgente');
+  }
+
+  /* ---------- alertas y clave ---------- */
+  function alertas() {
+    accion('Cargando…', servidor('leerAlertas', TOKEN), function (l) {
+      pantalla('Mis alertas', null, inicio, card(null, null, l.length ? l.map(function (a) { return h('div', { class: 'persona' }, h('span', { class: 'tx' }, h('b', null, a.texto), h('small', null, a.fecha))); }) : h('p', { class: 'muted' }, 'No tienes alertas.')));
+    }).catch(silencio);
+  }
+  function cambiarClave() {
+    var C = {};
+    pantalla('Cambiar clave', null, inicio, card(null, null, campo('Clave actual', inp(C, 'actual', { type: 'password', inputmode: 'numeric' })),
+      campo('Clave nueva (6 números)', inp(C, 'nueva', { type: 'password', inputmode: 'numeric' })),
+      h('button', { type: 'button', class: 'btn', onclick: function () { accion('Guardando…', servidor('cambiarClave', TOKEN, C), function () { aviso('Clave cambiada.'); inicio(); }).catch(silencio); } }, 'Guardar')));
+  }
+
+  /* =====================================================================
+     Panel de Gerencia / SSOMA
+     ===================================================================== */
+  function panelG() {
+    accion('Cargando panel…', servidor('panel', TOKEN), pintarPanel).catch(silencio);
+  }
+  function pintarPanel(P) {
+    var it = [];
+    it.push(h('div', { class: 'k' }, h('div', null, h('b', null, P.hoy.asistencias), h('span', null, 'asistencias hoy')),
+      h('div', null, h('b', null, P.hoy.cuadrillas), h('span', null, 'cuadrillas')), h('div', null, h('b', null, P.petar.length + (P.pendientes ? P.pendientes.length : 0) + P.escenarios.length), h('span', null, 'por resolver'))));
+    if (P.solicitudes && P.solicitudes.length) it.push(h('p', { class: 'sec-t' }, 'ON Empresas pide documentos (' + P.solicitudes.length + ')'), P.solicitudes.map(function (x) {
+      var res = function (ok) { accion('Guardando…', servidor('resolverSolicitud', TOKEN, { id: x.id, ok: ok }), function () { aviso(ok ? 'Autorizado por 7 días.' : 'No autorizado.'); panelG(); }).catch(silencio); };
+      return card((x.accion === 'ver' ? 'VER · ' : 'DESCARGAR · ') + x.documento, x.nombre + ' · ' + x.perfil + ' · ' + x.fecha,
+        h('div', { class: 'fila' }, h('button', { type: 'button', class: 'btn verde', onclick: function () { res(true); } }, 'Autorizar'), h('button', { type: 'button', class: 'btn sec', onclick: function () { res(false); } }, 'No autorizar')));
+    }));
+    if (P.pendientes && P.pendientes.length) it.push(h('p', { class: 'sec-t' }, 'Personal por validar (' + P.pendientes.length + ')'), P.pendientes.map(tarjetaValidar));
+    if (P.petar.length) it.push(h('p', { class: 'sec-t' }, 'PETAR por autorizar'), P.petar.map(function (p) {
+      var R = { comentario: '' };
+      return card('PETAR de ' + p.tipo + ' · ' + p.solicitante, p.trabajo + ' · Personal: ' + p.personal.join(', '),
+        campo('Comentario (opcional)', inp(R, 'comentario')),
+        h('div', { class: 'fila' }, h('button', { type: 'button', class: 'btn verde', onclick: function () { resolver(true); } }, 'Autorizar'),
+          h('button', { type: 'button', class: 'btn sec', onclick: function () { resolver(false); } }, 'Rechazar')));
+      function resolver(ok) { accion('Guardando…', servidor('resolverPetar', TOKEN, { id: p.id, ok: ok, comentario: R.comentario }), function () { aviso(ok ? 'PETAR autorizado.' : 'PETAR rechazado.'); panelG(); }).catch(silencio); }
+    }));
+    if (P.escenarios.length) it.push(h('p', { class: 'sec-t' }, 'Escenarios nuevos para el catálogo'), P.escenarios.map(function (e) {
+      var R = { petar: '' };
+      return card(e.titulo, e.area + ' · propuesto por ' + e.por, h('p', { class: 'muted' }, 'Peligro: ' + e.peligro + ' · Control: ' + e.control),
+        campo('¿Exige PETAR?', sel(R, 'petar', [['altura', 'Trabajo en altura'], ['izaje', 'Izaje']], 'No')),
+        h('div', { class: 'fila' }, h('button', { type: 'button', class: 'btn verde', onclick: function () { res(true); } }, 'Aprobar'), h('button', { type: 'button', class: 'btn sec', onclick: function () { res(false); } }, 'Rechazar')));
+      function res(ok) { accion('Guardando…', servidor('resolverEscenario', TOKEN, { id: e.id, ok: ok, petar: R.petar }), function () { panelG(); }).catch(silencio); }
+    }));
+    // Tema del día para todas las cuadrillas
+    var T = { tema: P.tema.tema, puntos: (P.tema.puntos || []).join('\n') };
+    it.push(h('p', { class: 'sec-t' }, 'Charla del día'), card(P.tema.tema ? 'Hoy: ' + P.tema.tema : 'Aún no hay tema para hoy', 'Vale para todas las cuadrillas. Cada jefe puede cambiarlo solo para la suya.',
+      campo('Elegir del catálogo', sel(T, 'idx', TEMAS.map(function (t, i) { return [String(i), t.t]; }), 'Elige…', function (v) { var t = TEMAS[+v]; T.tema = t.t; T.puntos = t.p.join('\n'); temaIn.value = T.tema; puntosIn.value = T.puntos; })),
+      campo('Tema', (temaIn = inp(T, 'tema'))), campo('Puntos clave (uno por línea)', (puntosIn = txa(T, 'puntos', { rows: 4 }))),
+      h('button', { type: 'button', class: 'btn sec', onclick: function () { accion('Guardando…', servidor('definirTema', TOKEN, { tema: T.tema, puntos: T.puntos }), function () { aviso('Tema del día fijado para todas las cuadrillas.'); panelG(); }).catch(silencio); } }, 'Fijar tema de hoy')));
+    var temaIn, puntosIn;
+    if (P.faltantes.length) it.push(h('p', { class: 'sec-t' }, 'Vehículos con faltantes'), card(null, null, P.faltantes.map(function (f) {
+      return h('div', { class: 'persona' }, h('span', { class: 'tx' }, h('b', null, f.placa + ' · ' + f.item), h('small', null, dmy(f.fecha) + ' · ' + f.por)), h('span', { class: 'tag t-mal' }, 'Pendiente'));
+    })));
+    if (P.gerencia) {
+      var vig = P.vigencias.filter(function (v) { return v.dias === null || v.dias <= 30; });
+      it.push(h('p', { class: 'sec-t' }, 'Vigencias vencidas, por vencer o sin fecha'), card(null, null, vig.length ? vig.map(function (v) {
+        return h('div', { class: 'persona' }, h('span', { class: 'tx' }, h('b', null, v.tipo + ' · ' + v.ref), h('small', null, v.detalle || '')),
+          h('span', { class: 'tag ' + (v.dias === null ? 't-gr' : v.dias < 0 ? 't-mal' : 't-pen') }, v.dias === null ? 'Sin fecha' : v.dias < 0 ? 'Vencido' : dmy(v.vence)));
+      }) : h('p', { class: 'muted' }, 'Todo vigente.')));
+      it.push(h('p', { class: 'sec-t' }, 'SCTR y Vida Ley'), seccionSctr(P));
+      it.push(h('p', { class: 'sec-t' }, 'Usuarios'), seccionUsuarios(P));
+      it.push(h('p', { class: 'sec-t' }, 'Reportes'), card('Detalle semanal SSOMA y Excel de asistencia', 'Se generan solos cada lunes 7:00 y llegan a eabel@ecat.pe. Puedes generarlos ahora con los últimos 7 días.',
+        h('button', { type: 'button', class: 'btn sec', onclick: function () { accion('Generando reportes…', servidor('generarReportesAhora', TOKEN), function (r) { aviso('Enviado a tu correo: ' + r.pct + ' % completo, ' + r.pendientes + ' pendientes.'); }).catch(silencio); } }, 'Generar y enviar ahora'),
+        h('a', { class: 'btn sec', href: P.carpeta, target: '_blank', rel: 'noopener' }, 'Abrir carpeta en Drive'),
+        h('a', { class: 'btn sec', href: P.libro, target: '_blank', rel: 'noopener' }, 'Abrir base de datos')));
+    }
+    it.push(h('p', { class: 'sec-t' }, 'Alertas recientes'), card(null, null, P.alertas.length ? P.alertas.map(function (a) {
+      return h('div', { class: 'persona' }, h('span', { class: 'tx' }, h('b', null, a.texto), h('small', null, a.fecha + ' · ' + a.tipo)), a.leida ? null : h('span', { class: 'tag t-pen' }, 'Nueva'));
+    }) : h('p', { class: 'muted' }, 'Sin alertas.'),
+      h('button', { type: 'button', class: 'btn sec chico', onclick: function () { servidor('leerAlertas', TOKEN).then(panelG).catch(function (e) { aviso(e.message, true); }); } }, 'Marcar como leídas')));
+    pantalla(P.gerencia ? 'Gerencia' : 'Panel SSOMA', YO.nombre + (YO.rol === 'gerente' ? ' · Gerente General y Supervisor de todas las áreas' : ''), inicio, it, 'gerencia');
+  }
+  function tarjetaValidar(u) {
+    if (u.rol === 'cliente') {
+      var V = { perfil: '' };
+      var accC = function (ok) {
+        if (ok && !V.perfil) { aviso('Elige el perfil.', true); return; }
+        accion('Guardando…', servidor('validarUsuario', TOKEN, { dni: u.dni, ok: ok, rol: 'cliente', perfil: V.perfil }), function () { aviso(ok ? 'Acceso de ON Empresas validado.' : 'Solicitud rechazada.'); panelG(); }).catch(silencio);
+      };
+      return card('ON Empresas · ' + u.nombre, u.tipoDoc + ' ' + u.dni + ' · ' + u.area + ' · ' + u.puesto + ' · ' + (u.correo || '') + ' · cel. ' + (u.celular || '—') + ' · solicitó ' + u.registrado,
+        campo('Perfil (carpeta que podrá pedir)', sel(V, 'perfil', PERFILES_ON_LISTA, 'Elige…')),
+        h('p', { class: 'muted' }, 'Solo verá formatos llenados de su perfil y cada vista o descarga te la pedirá a ti.'),
+        h('div', { class: 'fila' }, h('button', { type: 'button', class: 'btn verde', onclick: function () { accC(true); } }, 'Validar'), h('button', { type: 'button', class: 'btn sec', onclick: function () { accC(false); } }, 'Rechazar')));
+    }
+    if (u.rol === 'invitado') {
+      var acc = function (ok) { accion('Guardando…', servidor('validarUsuario', TOKEN, { dni: u.dni, ok: ok, rol: 'invitado' }), function () { aviso(ok ? 'Invitado aprobado por 7 días.' : 'Solicitud rechazada.'); panelG(); }).catch(silencio); };
+      return card('Invitado (beta) · ' + u.nombre, u.tipoDoc + ' ' + u.dni + ' · ' + u.empresa + ' · ' + u.puesto + ' · cel. ' + (u.celular || '—') + ' · ' + (u.correo || '') + ' · solicitó ' + u.registrado,
+        h('p', { class: 'muted' }, 'Podrá probar cada formato una sola vez durante 7 días. No verá personal, vehículos ni registros de ECAT, y sus pruebas no entran en los reportes.'),
+        h('div', { class: 'fila' }, h('button', { type: 'button', class: 'btn verde', onclick: function () { acc(true); } }, 'Aprobar 7 días'), h('button', { type: 'button', class: 'btn sec', onclick: function () { acc(false); } }, 'Rechazar')));
+    }
+    var sugerido = /JEFE DE CUADRILLA/.test(u.puesto) ? 'jefe' : /SUPERVISOR SSOMA/.test(u.puesto) ? 'ssoma' : /COORDINADOR/.test(u.puesto) ? 'coordinador' :
+      /SUPERVISOR/.test(u.puesto) ? 'supervisor' : (u.chofer || /CHOFER|GRUERO/.test(u.puesto)) ? 'chofer' : 'tecnico';
+    var V = { area: u.area, puesto: u.puesto, rol: sugerido, chofer: u.chofer };
+    var puestos = PUESTOS.map(function (p) { return p.toUpperCase(); });
+    if (puestos.indexOf(u.puesto) < 0) puestos.push(u.puesto);
+    var docs = h('div', { class: 'docs' });
+    var c = card(u.nombre, u.tipoDoc + ' ' + u.dni + ' · ' + u.empresa + ' · cel. ' + (u.celular || '—') + ' · registrado ' + u.registrado,
+      h('button', { type: 'button', class: 'btn sec chico', onclick: function (ev) {
+        ev.target.disabled = true;
+        Promise.all(['selfie', 'frente', 'reverso'].map(function (k) { return servidor('fotoUsuario', TOKEN, { dni: u.dni, cual: k }); })).then(function (fs) {
+          vaciar(docs); ['Selfie', 'Documento frontal', 'Documento posterior'].forEach(function (t, i) { docs.appendChild(h('div', null, fs[i] ? h('img', { src: fs[i], alt: t }) : h('div', { style: 'height:96px' }), h('span', null, t))); });
+          ev.target.hidden = true;
+        }).catch(function (e) { ev.target.disabled = false; aviso(e.message, true); });
+      } }, 'Ver selfie y documento'), docs,
+      h('p', { class: 'muted' }, 'Compara la selfie con el documento. Confirma o corrige antes de dar acceso.'),
+      h('div', { class: 'dos' }, campo('Área', sel(V, 'area', AREAS_PERSONAL)), campo('Puesto', sel(V, 'puesto', puestos))),
+      campo('Rol en la app', sel(V, 'rol', ROLES_ASIGNABLES.map(function (r) { return [r, ROL_NOMBRE[r]]; }))),
+      h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: V.chofer, onchange: function (ev) { V.chofer = ev.target.checked; } }), h('span', null, 'Maneja vehículos (llena el check list vehicular)' + (u.licencia ? ' · licencia ' + u.licencia : ''))),
+      h('div', { class: 'fila' }, h('button', { type: 'button', class: 'btn verde', onclick: function () { val(true); } }, 'Validar'), h('button', { type: 'button', class: 'btn sec', onclick: function () { val(false); } }, 'Rechazar')));
+    function val(ok) { accion('Guardando…', servidor('validarUsuario', TOKEN, { dni: u.dni, ok: ok, area: V.area, puesto: V.puesto, rol: V.rol, chofer: V.chofer }), function () { aviso(ok ? 'Usuario validado.' : 'Registro rechazado.'); panelG(); }).catch(silencio); }
+    return c;
+  }
+  function seccionSctr(P) {
+    var hoy = new Date(); var sig = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 1);
+    var S = { mes: sig.getFullYear() + '-' + ('0' + (sig.getMonth() + 1)).slice(-2), tipo: 'SCTR', constancia: '', desde: '', hasta: '', asegurados: '', pdf: '' };
+    var nombre = h('span', { class: 'muted' }, 'Ningún archivo');
+    var file = h('input', { type: 'file', accept: 'application/pdf', hidden: true, onchange: function (ev) {
+      var f = ev.target.files && ev.target.files[0]; if (!f) return;
+      var r = new FileReader(); r.onload = function () { S.pdf = r.result; nombre.textContent = f.name; }; r.readAsDataURL(f);
+    } });
+    return card(null, 'El recordatorio llega desde 2 días antes de fin de mes, cada día, hasta que cargues las constancias del mes siguiente.',
+      P.sctr.length ? P.sctr.map(function (s) { return h('div', { class: 'persona' }, h('span', { class: 'tx' }, h('b', null, s.tipo + ' · ' + s.mes), h('small', null, (s.constancia || '') + (s.hasta ? ' · hasta ' + dmy(s.hasta) : ''))), h('a', { class: 'btn sec chico', href: s.url, target: '_blank', rel: 'noopener' }, 'Ver')); })
+        : h('p', { class: 'muted' }, 'Aún no se cargó ninguna constancia.'),
+      h('details', null, h('summary', { style: 'cursor:pointer;font-weight:600;color:#0B4F9E;min-height:32px' }, 'Cargar constancia'),
+        h('div', { style: 'display:flex;flex-direction:column;gap:8px;margin-top:8px' },
+          h('div', { class: 'dos' }, campo('Mes (AAAA-MM)', inp(S, 'mes')), campo('Tipo', sel(S, 'tipo', ['SCTR', 'Vida Ley']))),
+          campo('N° de constancia', inp(S, 'constancia')),
+          h('div', { class: 'dos' }, campo('Desde', inp(S, 'desde', { type: 'date' })), campo('Hasta', inp(S, 'hasta', { type: 'date' }))),
+          campo('DNI / C.E. de los asegurados (uno por línea)', txa(S, 'asegurados', { rows: 4 })),
+          file, h('div', { class: 'fila' }, h('button', { type: 'button', class: 'btn sec chico', style: 'flex:none', onclick: function () { file.click(); } }, 'Elegir PDF'), nombre),
+          h('button', { type: 'button', class: 'btn', onclick: function () {
+            if (!S.pdf) { aviso('Elige el PDF de la constancia.', true); return; }
+            accion('Subiendo constancia…', servidor('subirSctr', TOKEN, S), function () { aviso('Constancia cargada.'); panelG(); }).catch(silencio);
+          } }, 'Cargar'))));
+  }
+  function seccionUsuarios(P) {
+    var F = { q: '' };
+    var lista = h('div', { style: 'display:flex;flex-direction:column;gap:8px' });
+    function pintar() {
+      vaciar(lista);
+      var q = F.q.toUpperCase();
+      P.usuarios.filter(function (u) { return !q || u.nombre.indexOf(q) >= 0 || u.dni.indexOf(q) >= 0; }).forEach(function (u) {
+        var E = { rol: u.rol, area: u.area, estado: u.estado, accesoTotal: u.accesoTotal, perfil: u.perfil };
+        var det = h('div', { hidden: true, style: 'display:flex;flex-direction:column;gap:8px;margin-top:8px' });
+        if (u.rol === 'cliente') poner(det, [
+          h('p', { class: 'muted' }, 'ON Empresas · ' + (u.area || '') + ' · ' + u.puesto),
+          h('div', { class: 'dos' }, campo('Perfil', sel(E, 'perfil', PERFILES_ON_LISTA)), campo('Estado', sel(E, 'estado', [['activo', 'Activo'], ['baja', 'De baja (sin acceso)']]))),
+          h('div', { class: 'fila' }, h('button', { type: 'button', class: 'btn chico', onclick: function () {
+            accion('Guardando…', servidor('editarUsuario', TOKEN, { dni: u.dni, perfil: E.perfil, estado: E.estado }), function () { aviso('Acceso de ON actualizado.'); panelG(); }).catch(silencio);
+          } }, 'Guardar'), h('button', { type: 'button', class: 'btn sec chico', onclick: function () {
+            accion('Reiniciando…', servidor('reiniciarClave', TOKEN, { dni: u.dni }), function (c) { alert('Clave temporal de ' + u.nombre + ': ' + c + '\nEnvíasela por un medio seguro; podrá cambiarla en "Cambiar clave".'); }).catch(silencio);
+          } }, 'Reiniciar clave'))]);
+        else if (u.rol === 'invitado') poner(det, [
+          h('p', { class: 'muted' }, u.empresa + ' · acceso hasta ' + dmy(u.vence) + ' · ' + u.usos + ' de 8 formatos probados'),
+          campo('Estado', sel(E, 'estado', [['activo', 'Activo'], ['baja', 'De baja (sin acceso)']])),
+          h('button', { type: 'button', class: 'btn chico', onclick: function () {
+            accion('Guardando…', servidor('editarUsuario', TOKEN, { dni: u.dni, estado: E.estado }), function () { aviso('Invitado actualizado.'); panelG(); }).catch(silencio);
+          } }, 'Guardar')]);
+        else if (u.rol !== 'gerente') poner(det, [
+          h('div', { class: 'dos' }, campo('Rol', sel(E, 'rol', ROLES_ASIGNABLES.map(function (r) { return [r, ROL_NOMBRE[r]]; }))), campo('Área', sel(E, 'area', AREAS_PERSONAL))),
+          campo('Estado', sel(E, 'estado', [['activo', 'Activo'], ['baja', 'De baja (sin acceso)']])),
+          YO.rol === 'gerente' && (u.rol === 'supervisor' || u.rol === 'coordinador') ? h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: E.accesoTotal, onchange: function (ev) { E.accesoTotal = ev.target.checked; } }), h('span', null, 'Autorizo que vea todo (panel completo)')) : null,
+          h('div', { class: 'fila' }, h('button', { type: 'button', class: 'btn chico', onclick: function () {
+            accion('Guardando…', servidor('editarUsuario', TOKEN, { dni: u.dni, rol: E.rol, area: E.area, estado: E.estado, accesoTotal: YO.rol === 'gerente' ? E.accesoTotal : null }), function () { aviso('Usuario actualizado.'); panelG(); }).catch(silencio);
+          } }, 'Guardar'), h('button', { type: 'button', class: 'btn sec chico', onclick: function () {
+            accion('Reiniciando…', servidor('reiniciarClave', TOKEN, { dni: u.dni }), function (c) { alert('Clave temporal de ' + u.nombre + ': ' + c + '\nDísela en persona; podrá cambiarla en "Cambiar clave".'); }).catch(silencio);
+          } }, 'Reiniciar clave'))]);
+        else det.appendChild(h('p', { class: 'muted' }, 'Gerente General: control total.'));
+        lista.appendChild(h('div', { class: 'persona', style: 'flex-direction:column;align-items:stretch' },
+          h('button', { type: 'button', style: 'display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:40px', onclick: function () { det.hidden = !det.hidden; } },
+            h('span', { class: 'tx' }, h('b', null, u.nombre), h('small', null, (u.rol === 'cliente' ? 'ON Empresas · ' + (u.perfil || 'sin perfil') : (ROL_NOMBRE[u.rol] || u.rol) + ' · ' + u.area) + ' · ' + u.puesto)),
+            h('span', { class: 'tag ' + (u.estado === 'activo' ? 't-ok' : 't-gr') }, u.estado === 'activo' ? (u.accesoTotal && u.rol !== 'gerente' ? 'Ve todo' : 'Activo') : u.estado)), det));
+      });
+    }
+    pintar();
+    var buscar = inp(F, 'q', { placeholder: 'Nombre o documento' });
+    buscar.addEventListener('input', pintar);
+    return card(null, 'Toca un usuario para cambiar su rol, área o estado, o reiniciar su clave.', campo('Buscar', buscar), lista);
+  }
+
+  /* ---------- arranque ---------- */
+  if (!window.ECAT_API && (!window.google || !google.script)) { pantalla('ECAT OPERACIONES', null, null, card('Abre la app desde su enlace', 'Esta página funciona dentro de Google Apps Script.')); return; }
+  if (TOKEN) {
+    servidor('inicio', TOKEN).then(function (r) {
+      if (!r || !r.yo) { TOKEN = ''; guardarLocal('ecat_token_v2', ''); ingreso(); return; }
+      YO = r.yo; inicio();
+    }).catch(function () { inicio(); });
+  } else ingreso();
+})();
+
+</script>
+</body>
+</html>
