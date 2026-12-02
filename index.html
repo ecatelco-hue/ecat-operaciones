@@ -24,6 +24,33 @@
   header img { height:36px; background:#fff; border-radius:6px; padding:2px 4px; }
   .volver { color:#fff; background:none; border:0; font-size:30px; line-height:1; min-width:44px; min-height:44px; cursor:pointer; padding:0; }
   main { max-width:640px; margin:0 auto; padding:14px 14px 90px; display:flex; flex-direction:column; gap:12px; }
+  body.ancho main { max-width:1180px; }
+  body.ancho .fila .btn.chico { flex:0 0 auto; min-width:120px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; }
+  .kpi { background:#fff; border:1px solid var(--borde); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:2px; }
+  .kpi b { font-size:24px; line-height:1.1; } .kpi small { color:var(--suave,#5b6575); font-size:12px; }
+  .kpi.on { border-color:#E8742A; background:#FFF6EF; }
+  .tabla-wrap { overflow-x:auto; background:#fff; border:1px solid var(--borde); border-radius:12px; }
+  table.t { border-collapse:collapse; width:100%; font-size:13px; }
+  table.t th, table.t td { padding:7px 8px; border-bottom:1px solid #eef1f5; text-align:left; vertical-align:middle; white-space:nowrap; }
+  table.t th { font-size:11px; text-transform:uppercase; letter-spacing:.03em; color:#5b6575; background:#f7f8fa; }
+  table.t td.n { text-align:center; font-weight:600; border-radius:6px; }
+  .c0 { background:#f6efe9; color:#7a4b2a; } .c1 { background:#ead9cc; } .c2 { background:#b9917a; color:#fff; } .c3 { background:#6e4a39; color:#fff; } .c4 { background:#dff4ea; color:#14532D; }
+  .puntos { letter-spacing:2px; font-size:12px; }
+  .barras { display:flex; align-items:flex-end; gap:6px; height:170px; padding:30px 4px 0; position:relative; }
+  .barras .bc { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:3px; font-size:11px; }
+  .barras .b { width:70%; max-width:44px; background:#3b302b; border-radius:4px 4px 0 0; min-height:2px; }
+  .barras .b.act { background:repeating-linear-gradient(45deg,#E8742A,#E8742A 5px,#f6a56a 5px,#f6a56a 10px); }
+  .barras .b.lev { background:#1a8a5a; }
+  .barras .meta { position:absolute; left:0; right:0; border-top:2px dashed #E8742A; }
+  .hbar { display:grid; grid-template-columns:minmax(90px,1fr) 2fr 76px; gap:8px; align-items:center; font-size:13px; }
+  .hbar .p { height:8px; background:#eef1f5; border-radius:4px; overflow:hidden; } .hbar .p i { display:block; height:100%; background:#3b302b; }
+  .prog { display:flex; height:12px; border-radius:6px; overflow:hidden; background:#eef1f5; } .prog i { display:block; height:100%; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px; }
+  .modulo { display:flex; gap:12px; align-items:center; text-align:left; background:#fff; border:1px solid var(--borde); border-radius:14px; padding:14px; width:100%; font:inherit; cursor:pointer; }
+  .modulo .ic { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; font-weight:800; color:#fff; background:#0B4F9E; flex:none; }
+  .modulo .ic.s { background:#E8742A; } .modulo .ic.p { background:#3b302b; }
+  .modulo .tx { display:flex; flex-direction:column; gap:2px; flex:1; } .modulo small { color:#5b6575; }
   .card { background:#fff; border:1px solid var(--borde); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:10px; }
   .card h2 { margin:0; font-size:17px; }
   .card.aviso-amb { background:#FFF8EC; border-color:#E2C48F; }
@@ -222,6 +249,17 @@ var PETAR = {
       { k: 'ope', cargo: 'OPERADOR DE GRÚA' }] }
 };
 
+// Inspección semanal de cuadrilla (SIG-FOR-05): sección → ítems. B = bueno, M = requiere cambio, NT = no tiene, NA = no aplica.
+var INSPECCION = [
+  ['Herramientas manuales', ['Alicates y pelacables', 'Destornilladores', 'Llaves y juego de dados', 'Cuchilla / cortador', 'Martillo y comba', 'Wincha']],
+  ['Herramientas eléctricas', ['Taladro / rotomartillo', 'Extensiones y enchufes sin daño', 'Guardas y protecciones']],
+  ['Kit de fibra óptica', ['Fusionadora', 'Cortadora de precisión (cleaver)', 'Peladora de fibra', 'OTDR / power meter', 'Kit de limpieza (alcohol isopropílico y paños)']],
+  ['Escaleras', ['Peldaños y largueros sin daño', 'Zapatas antideslizantes', 'Seguros y sogas', 'Tarjeta de inspección vigente']],
+  ['Botiquín', ['Botiquín completo', 'Insumos y medicamentos vigentes']],
+  ['Señalización', ['Conos', 'Cinta o malla de seguridad', 'Letrero de hombres trabajando']],
+  ['Extintor', ['Carga vigente', 'Manómetro en zona verde', 'Precinto y tarjeta']]
+];
+
 /* ====== ECAT OPERACIONES · fase 1 ====== */
 (function () {
   'use strict';
@@ -310,6 +348,7 @@ var PETAR = {
     if (!volver) cab.appendChild(h('img', { src: LOGO, alt: 'ECAT Networks & Services' }));
   }
   function pantalla(titulo, sub, volver, contenido, clase) {
+    document.body.classList.toggle('ancho', clase === 'ancho');
     encabezado(titulo, sub, volver, clase);
     vaciar(app); poner(app, contenido); window.scrollTo(0, 0);
   }
@@ -605,8 +644,14 @@ var PETAR = {
       pintar();
     }).catch(silencio);
   }
-  function abrirDoc(id) {
-    accion('Abriendo documento…', servidor('abrirDocumento', TOKEN, { id: id }), function (r) {
+  function abrirDoc(id) { verArchivo(servidor('abrirDocumento', TOKEN, { id: id })); }
+  function blobUrl(b64, mime) {
+    var bin = atob(b64), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([arr], { type: mime }));
+  }
+  function verArchivo(promesa) {
+    accion('Abriendo documento…', promesa, function (r) {
       var bin = atob(r.b64), arr = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
       var url = URL.createObjectURL(new Blob([arr], { type: r.mime }));
@@ -668,8 +713,10 @@ var PETAR = {
   function inicio() {
     if (!TOKEN) { ingreso(); return; }
     if (YO && YO.rol === 'cliente') { portal(); return; }
-    accion('Cargando…', servidor('datosHoy', TOKEN), function (d) { D = d; YO = d.yo; pintarInicio(); }).catch(function () { if (!TOKEN) ingreso(); });
+    accion('Cargando…', servidor('datosHoy', TOKEN), function (d) { D = d; YO = d.yo; if (MODULO === 'ssoma') pintarSsoma(); else pintarInicio(); }).catch(function () { if (!TOKEN) ingreso(); });
   }
+  var MODULO = '';   // módulo abierto: '' (inicio) o 'ssoma'
+  function salirModulo() { MODULO = ''; pintarInicio(); }
   function recargar(luego) { return servidor('datosHoy', TOKEN).then(function (d) { D = d; YO = d.yo; if (luego) luego(); }); }
 
   function pintarInicio() {
@@ -678,7 +725,7 @@ var PETAR = {
     if (esInvitado()) {
       var nUsos = Object.keys(D.usos || {}).length;
       items.push(h('div', { class: 'card aviso-amb', style: 'padding:10px 12px' }, h('p', { class: 'muted', style: 'color:#6B4100' },
-        'Modo invitado (beta) · acceso hasta el ' + dmy(D.vence) + '. Cada formato se prueba una sola vez (' + nUsos + ' de 8 usados). Tus pruebas se guardan aparte y no se mezclan con los registros de ECAT.')));
+        'Modo invitado (beta) · acceso hasta el ' + dmy(D.vence) + '. Cada formato se prueba una sola vez (' + nUsos + ' de 9 usados). Tus pruebas se guardan aparte y no se mezclan con los registros de ECAT.')));
     }
     if (!D.asistencia) {
       items.push(card('Marca tu asistencia', 'Antes de cualquier formato: selfie en el lugar de trabajo. La hora y la ubicación se registran solas.',
@@ -694,16 +741,58 @@ var PETAR = {
         } }, 'Confirmo y firmo')));
     });
     if (D.asistencia && esJefe()) {
+      var j0 = D.jornada, pendF = j0 ? j0.miembros.filter(function (m) { return m.estado === 'miembro' && !m.firmado; }).length : 0;
+      items.push(tarea('Mi cuadrilla', j0 ? j0.trabajo + ' · ' + j0.miembros.filter(function (m) { return m.estado === 'miembro'; }).length + ' integrantes' + (pendF ? ' · ' + pendF + ' sin firmar' : '') : 'Datos del trabajo y compañeros',
+        j0 ? (pendF ? PEN('Firmas') : OK('Lista')) : PEN(), probar('cuadrilla', cuadrilla)));
+    }
+    items.push(h('p', { class: 'sec-t' }, 'Módulos'));
+    var pendS = pendientesSsoma();
+    items.push(h('button', { type: 'button', class: 'modulo', id: 'modSsoma', onclick: function () { MODULO = 'ssoma'; pintarSsoma(); } },
+      h('span', { class: 'ic s' }, 'S'), h('span', { class: 'tx' }, h('b', null, 'SSOMA'),
+        h('small', null, 'Charla, ATS, PETAR, EPP, vehicular, inspección de equipos y observaciones')), pendS ? h('span', { class: 'tag t-pen' }, pendS + ' pendiente' + (pendS > 1 ? 's' : '')) : h('span', { class: 'tag t-ok' }, 'Al día')));
+    if (D.panelSsoma) items.push(h('button', { type: 'button', class: 'modulo', id: 'modPanelSsoma', onclick: function () { panelSsoma(); } },
+      h('span', { class: 'ic p' }, 'P'), h('span', { class: 'tx' }, h('b', null, 'Panel SSOMA'), h('small', null, 'Hoy, revisión de fotos, cumplimiento, observaciones, cobertura e informe bimestral'))));
+    items.push(h('p', { class: 'sec-t' }, 'Emergencias'));
+    items.push(h('button', { type: 'button', class: 'sos', onclick: probar('accidente', accidente) }, esInvitado() ? 'Reportar accidente o incidente (prueba)' : 'Reportar accidente o incidente'));
+    items.push(h('p', { class: 'sec-t' }, 'Mi cuenta'));
+    if (vePanel()) items.push(tarea(YO.rol === 'ssoma' ? 'Autorizaciones SSOMA' : 'Panel de Gerencia', 'Validaciones, autorizaciones, alertas y reportes', D.alertas ? PEN(D.alertas + ' alertas') : null, panelG));
+    else items.push(tarea('Mis alertas', null, D.alertas ? PEN(D.alertas + ' nuevas') : null, alertas));
+    items.push(h('div', { class: 'fila' }, h('button', { type: 'button', class: 'btn sec chico', onclick: cambiarClave }, 'Cambiar clave'),
+      h('button', { type: 'button', class: 'btn sec chico', onclick: function () { servidor('salir', TOKEN).catch(silencio); TOKEN = ''; guardarLocal('ecat_token_v2', ''); ingreso(); } }, 'Salir')));
+    pantalla('Hoy · ' + dmy(D.hoy), sub, null, items, YO.rol === 'gerente' ? 'gerencia' : '');
+  }
+
+  function pendientesSsoma() {
+    if (!D.asistencia) return 0;
+    var n = 0, he = D.hechos;
+    if (esJefe() && D.jornada) { if (!he.J_CHARLA) n++; if (!he.J_ATS) n++; if (!D.inspeccionSemana && !usado('inspeccion')) n++; }
+    if (!he.EPP && !usado('epp')) n++;
+    if (esChofer() && !he.VEH_DIA && !usado('vehicular')) n++;
+    return n + (D.observaciones || []).length;
+  }
+
+  /* ---------- Módulo SSOMA (carga en campo) ---------- */
+  function pintarSsoma() {
+    var j = D.jornada, he = D.hechos, items = [];
+    if (!D.asistencia) {
+      items.push(card('Primero marca tu asistencia', 'Los formatos SSOMA se llenan después de la selfie de asistencia.',
+        h('button', { type: 'button', class: 'btn', onclick: probar('asistencia', asistencia) }, 'Marcar asistencia')));
+    }
+    (D.anulados || []).forEach(function (a) {
+      items.push(h('div', { class: 'card aviso-amb', style: 'padding:10px 12px' }, h('p', { class: 'muted', style: 'color:#6B4100' },
+        'SSOMA anuló la foto de ' + (a.tipo === 'ATS' ? 'ATS' : 'charla') + ' (' + (a.motivo || 'sin motivo') + '). Vuelve a subirla.')));
+    });
+    if (D.asistencia && esJefe()) {
       items.push(h('p', { class: 'sec-t' }, 'Cuadrilla (lo llena el jefe)'));
-      var pendFirma = j ? j.miembros.filter(function (m) { return m.estado === 'miembro' && !m.firmado; }).length : 0;
-      items.push(tarea('Mi cuadrilla', j ? j.trabajo + ' · ' + j.miembros.filter(function (m) { return m.estado === 'miembro'; }).length + ' integrantes' + (pendFirma ? ' · ' + pendFirma + ' sin firmar' : '') : 'Datos del trabajo y compañeros',
-        j ? (pendFirma ? PEN('Firmas') : OK('Lista')) : PEN(), probar('cuadrilla', cuadrilla)));
-      if (j) {
+      if (!j) items.push(tarea('Mi cuadrilla', 'Primero arma la cuadrilla del día', PEN(), probar('cuadrilla', cuadrilla), 'destacada'));
+      else {
         items.push(tarea('Charla de 5 minutos', 'Foto del formato llenado a mano', he.J_CHARLA ? OK('Subida') : PEN('Obligatorio'), probar('charla', charla), he.J_CHARLA ? '' : 'destacada'));
         items.push(tarea('Escenarios y ATS', 'Marca los escenarios y sube la foto del ATS', he.J_ATS ? OK('Subido') : PEN('Obligatorio'), probar('ats', ats), he.J_ATS ? '' : 'destacada'));
         var pets = D.petars || [];
         var estPetar = pets.length ? (pets.every(function (p) { return p.estado === 'autorizado'; }) ? OK('Autorizado') : (pets.some(function (p) { return p.estado === 'rechazado'; }) ? ['Rechazado', 't-mal'] : PEN('Por autorizar'))) : null;
         items.push(tarea('PETAR', 'Trabajo en altura o izaje', estPetar, usado('petar') ? function () { aviso('Ya usaste tu prueba de PETAR. ' + (estPetar ? 'Estado: ' + estPetar[0] + '.' : ''), true); } : petar));
+        items.push(tarea('Inspección de herramientas y equipos', 'Una vez por semana: herramientas, kit de fibra, escaleras, botiquín, señalización y extintor',
+          D.inspeccionSemana || usado('inspeccion') ? OK('Esta semana') : PEN('Semanal'), probar('inspeccion', inspeccion)));
       }
     }
     if (D.asistencia) {
@@ -714,14 +803,422 @@ var PETAR = {
         items.push(tarea('Check list vehicular', 'Diario: fluidos, frenos y llantas · semanal obligatorio', he.VEH_DIA ? (pendVeh ? ['Con faltantes', 't-mal'] : OK()) : (usado('vehicular') ? OK('Probado') : PEN()), probar('vehicular', vehicular)));
       }
     }
+    if (D.certs) {
+      var c = D.certs, estC = c.vencidos ? [c.vencidos + ' vencido' + (c.vencidos > 1 ? 's' : ''), 't-mal'] : c.faltan.length ? PEN('Faltan ' + c.faltan.length) : c.porVencer ? PEN(c.porVencer + ' por vencer') : OK('Al día');
+      items.push(h('p', { class: 'sec-t' }, 'Mi ficha'));
+      items.push(tarea('Mis capacitaciones y certificados', 'Inducciones, trabajo en altura, examen médico y otros · EPP que recibí', estC, function () { miFicha(); }));
+    }
+    if (D.entregaEpp) items.push(tarea('Entregar EPP con firma', 'Registra lo que entregas; el trabajador firma en tu celular', null, function () { entregaEpp(null, inicio); }));
+    var obs = D.observaciones || [];
+    if (obs.length) {
+      items.push(h('p', { class: 'sec-t' }, 'Observaciones por levantar (' + obs.length + ')'));
+      obs.forEach(function (o) {
+        items.push(tarea(o.item, o.seccion + (o.placa ? ' · ' + o.placa : '') + ' · ' + o.nombre + ' · ' + dmy(o.fecha) + (o.estado === 'rechazada' ? ' · Rechazada: ' + (o.motivo || '') : ''),
+          o.estado === 'rechazada' ? ['Corregir', 't-mal'] : PEN(o.tipo), function () { levantar(o, function () { inicio(); }); }));
+      });
+    }
     items.push(h('p', { class: 'sec-t' }, 'Emergencias'));
     items.push(h('button', { type: 'button', class: 'sos', onclick: probar('accidente', accidente) }, esInvitado() ? 'Reportar accidente o incidente (prueba)' : 'Reportar accidente o incidente'));
-    items.push(h('p', { class: 'sec-t' }, 'Mi cuenta'));
-    if (vePanel()) items.push(tarea(YO.rol === 'ssoma' ? 'Panel SSOMA' : 'Panel de Gerencia', 'Validaciones, autorizaciones, alertas y reportes', D.alertas ? PEN(D.alertas + ' alertas') : null, panelG));
-    else items.push(tarea('Mis alertas', null, D.alertas ? PEN(D.alertas + ' nuevas') : null, alertas));
-    items.push(h('div', { class: 'fila' }, h('button', { type: 'button', class: 'btn sec chico', onclick: cambiarClave }, 'Cambiar clave'),
-      h('button', { type: 'button', class: 'btn sec chico', onclick: function () { servidor('salir', TOKEN).catch(silencio); TOKEN = ''; guardarLocal('ecat_token_v2', ''); ingreso(); } }, 'Salir')));
-    pantalla('Hoy · ' + dmy(D.hoy), sub, null, items, YO.rol === 'gerente' ? 'gerencia' : '');
+    pantalla('SSOMA', 'Seguridad, salud ocupacional y medio ambiente · ' + dmy(D.hoy), salirModulo, items);
+  }
+
+  // Levantar una observación con foto de la corrección.
+  function levantar(o, luego) {
+    var L = { comentario: '' };
+    pantalla('Levantar observación', o.item, MODULO === 'panel' ? function () { panelSsoma(); } : inicio, [
+      card(o.item, o.seccion + (o.placa ? ' · ' + o.placa : '') + ' · ' + o.tipo + ' · ' + o.nombre + ' · detectada el ' + dmy(o.fecha) + (o.motivo ? ' · Motivo del rechazo: ' + o.motivo : ''),
+        tomaFoto(L, 'foto', { texto: 'Foto de la corrección', camara: 'environment' }),
+        campo('Comentario', txa(L, 'comentario', { rows: 2, placeholder: 'Ej.: se cambió el casco; se repuso el botiquín' }))),
+      h('button', { type: 'button', class: 'btn', onclick: function () {
+        if (!L.foto) { aviso('Toma la foto de la corrección.', true); return; }
+        accion('Guardando…', servidor('levantarObservacion', TOKEN, { id: o.id, foto: L.foto, comentario: L.comentario }), function () {
+          aviso('Observación levantada. SSOMA la validará.'); luego();
+        }).catch(silencio);
+      } }, 'Levantar observación')
+    ]);
+  }
+
+  /* =====================================================================
+     Panel SSOMA
+     ===================================================================== */
+  var PS = { pestana: 'hoy', semanas: 8, area: '', filtroObs: 'Por validar' };
+  function panelSsoma() {
+    MODULO = 'panel';
+    accion('Cargando panel SSOMA…', servidor('panelSsoma', TOKEN, { semanas: PS.semanas, area: PS.area }), function (P) { pintarPanelSsoma(P); }).catch(silencio);
+  }
+  function semCorta(iso) { return dmy(iso).slice(0, 5); }
+  function claseCelda(v) { return v == null ? '' : v >= 100 ? 'c4' : v >= 80 ? 'c3' : v >= 50 ? 'c2' : v > 0 ? 'c1' : 'c0'; }
+  function kpi(n, t, on) { return h('div', { class: 'kpi' + (on ? ' on' : '') }, h('b', null, String(n)), h('small', null, t)); }
+  function tagEstado(e) {
+    var m = { aprobado: ['Aprobado', 't-ok'], 'por revisar': ['Por revisar', 't-pen'], anulado: ['Anulado', 't-mal'], falta: ['Falta', 't-mal'], autorizado: ['Autorizado', 't-ok'],
+      pendiente: ['Por autorizar', 't-pen'], rechazado: ['Rechazado', 't-mal'], 'no aplica': ['No aplica', ''], hecho: ['Hecho', 't-ok'], 'sin vehículo': ['Sin vehículo', ''],
+      abierta: ['Abierta', 't-pen'], levantada: ['Por validar', 't-pen'], validada: ['Validada', 't-ok'], rechazada: ['Rechazada', 't-mal'] };
+    var x = m[e] || [e, '']; return h('span', { class: 'tag ' + x[1] }, x[0]);
+  }
+  function barras(vals, etiquetas, opc) {
+    opc = opc || {};
+    var max = Math.max.apply(null, [opc.max || 0].concat(vals.map(function (v) { return v || 0; }))) || 1;
+    var cont = h('div', { class: 'barras' });
+    if (opc.meta) cont.appendChild(h('div', { class: 'meta', style: 'bottom:' + Math.round(17 + (opc.meta / max) * 132) + 'px' }));
+    vals.forEach(function (v, i) {
+      cont.appendChild(h('div', { class: 'bc' }, h('span', null, v == null ? '' : v + (opc.sufijo || '')),
+        h('div', { class: 'b' + (opc.actual && i === vals.length - 1 ? ' act' : '') + (opc.clase ? ' ' + opc.clase : ''), style: 'height:' + Math.round(132 * (v || 0) / max) + 'px' }),
+        h('small', { class: 'muted' }, etiquetas[i])));
+    });
+    return cont;
+  }
+  function barrasDobles(datos, etiquetas) {
+    var max = Math.max.apply(null, [1].concat(datos.map(function (x) { return x.detectadas; })));
+    return h('div', { class: 'barras' }, datos.map(function (x, i) {
+      return h('div', { class: 'bc' }, h('span', null, x.detectadas ? x.levantadas + '/' + x.detectadas : ''),
+        h('div', { style: 'display:flex;gap:2px;align-items:flex-end;width:80%;justify-content:center' },
+          h('div', { class: 'b', style: 'width:45%;height:' + Math.round(132 * x.detectadas / max) + 'px' }),
+          h('div', { class: 'b lev', style: 'width:45%;height:' + Math.round(132 * x.levantadas / max) + 'px' })),
+        h('small', { class: 'muted' }, etiquetas[i]));
+    }));
+  }
+  function hbars(lista, total) {
+    var max = Math.max.apply(null, [1].concat(lista.map(function (x) { return x.n; })));
+    return h('div', { style: 'display:flex;flex-direction:column;gap:6px' }, lista.length ? lista.map(function (x) {
+      return h('div', { class: 'hbar' }, h('span', null, x.nombre), h('div', { class: 'p' }, h('i', { style: 'width:' + Math.round(100 * x.n / max) + '%' })),
+        h('b', { style: 'text-align:right' }, String(x.n) + (total ? ' · ' + Math.round(100 * x.n / total) + '%' : '')));
+    }) : h('p', { class: 'muted' }, 'Sin datos.'));
+  }
+  function lineaTendencia(vals, etiquetas) {
+    var W = 640, H = 170, pad = 26, n = vals.length;
+    var x = function (i) { return pad + (W - 2 * pad) * (n > 1 ? i / (n - 1) : 0.5); }, y = function (v) { return H - pad - (H - 2 * pad) * Math.min(v, 120) / 120; };
+    var pts = vals.map(function (v, i) { return v == null ? null : [x(i), y(v), v]; }).filter(Boolean);
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Tendencia de cumplimiento">' +
+      '<line x1="' + pad + '" x2="' + (W - pad) + '" y1="' + y(100) + '" y2="' + y(100) + '" stroke="#1a8a5a" stroke-dasharray="6 5" stroke-width="1.5"/>' +
+      '<polyline fill="none" stroke="#3b302b" stroke-width="2" points="' + pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '"/>' +
+      pts.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#fff" stroke="#3b302b" stroke-width="2"/><text x="' + p[0] + '" y="' + (p[1] - 9) + '" font-size="11" text-anchor="middle" fill="#16202e">' + p[2] + '%</text>'; }).join('') +
+      etiquetas.map(function (t, i) { return '<text x="' + x(i) + '" y="' + (H - 6) + '" font-size="10" text-anchor="middle" fill="#5b6575">' + t + '</text>'; }).join('') + '</svg>';
+    var d = h('div', { style: 'max-width:760px' }); d.innerHTML = svg; return d;
+  }
+  function descargaB64(nombre, mime, b64, texto) {
+    return h('a', { class: 'btn', href: blobUrl(b64, mime), download: nombre }, texto);
+  }
+  function pedirMotivo(titulo, ok) {
+    var M = { motivo: '' };
+    var caja = h('div', { class: 'modal' }, h('div', { class: 'hoja' }, h('h2', { style: 'margin:0;font-size:17px' }, titulo),
+      campo('Motivo', txa(M, 'motivo', { rows: 3, placeholder: 'Ej.: foto borrosa, falta firma de un integrante, formato incompleto' })),
+      h('div', { class: 'fila' }, h('button', { type: 'button', class: 'btn sec', onclick: function () { caja.remove(); } }, 'Cancelar'),
+        h('button', { type: 'button', class: 'btn rojo', onclick: function () { if (!M.motivo.trim()) { aviso('Escribe el motivo.', true); return; } caja.remove(); ok(M.motivo); } }, 'Confirmar'))));
+    document.body.appendChild(caja);
+  }
+
+  function pintarPanelSsoma(P) {
+    var PEST = [['hoy', 'Hoy'], ['revisar', 'Por revisar (' + P.kDocs.porRevisar + ')'], ['cumplimiento', 'ATS · Charla'], ['observaciones', 'Observaciones (' + (P.observaciones.pendientes + P.observaciones.rechazadas + P.observaciones.enRevision) + ')'],
+      ['cobertura', 'Cobertura semanal'], ['personal', 'Personal habilitado'], ['alertas', 'Alertas'], ['informe', 'Informe bimestral']];
+    var filtros = h('div', { class: 'fila', style: 'flex-wrap:wrap;align-items:flex-end' },
+      P.soloArea ? h('span', { class: 'tag' }, P.area) : campo('Área', sel(PS, 'area', [['', 'Todas las áreas']].concat(P.areas.map(function (a) { return [a, a]; })))),
+      campo('Semanas', sel(PS, 'semanas', [[4, '4 semanas'], [8, '8 semanas'], [12, '12 semanas'], [16, '16 semanas']])),
+      h('button', { type: 'button', class: 'btn sec chico', onclick: panelSsoma }, 'Actualizar'));
+    var pest = chips(PEST.map(function (x) { return x[1]; }), (PEST.filter(function (x) { return x[0] === PS.pestana; })[0] || PEST[0])[1], function (v) {
+      PS.pestana = PEST.filter(function (x) { return x[1] === v; })[0][0]; pintarPanelSsoma(P);
+    });
+    var cuerpo = PS.pestana === 'personal' ? psPersonal(P, h('div', { style: 'display:flex;flex-direction:column;gap:12px' })) :
+      ({ hoy: psHoy, revisar: psRevisar, cumplimiento: psCumplimiento, observaciones: psObservaciones, cobertura: psCobertura, alertas: psAlertas, informe: psInforme }[PS.pestana] || psHoy)(P);
+    pantalla('Panel SSOMA', (P.area || 'Todas las áreas') + ' · semana del ' + dmy(P.semanaActual) + ' (sáb → vie)', function () { MODULO = ''; inicio(); }, [filtros, pest].concat(cuerpo), 'ancho');
+  }
+
+  function psHoy(P) {
+    var completas = P.hoyRows.filter(function (r) { return r.charla !== 'falta' && r.charla !== 'anulado' && r.ats !== 'falta' && r.ats !== 'anulado'; }).length;
+    var out = [h('div', { class: 'kpis' }, kpi(P.asistenciasHoy, 'Asistencias hoy'), kpi(P.hoyRows.length, 'Cuadrillas en campo'),
+      kpi(completas + '/' + P.hoyRows.length, 'Con charla y ATS', completas < P.hoyRows.length), kpi(P.kDocs.porRevisar, 'Fotos por revisar'))];
+    if (!P.hoyRows.length) { out.push(card(null, 'Aún no hay cuadrillas armadas hoy.')); return out; }
+    out.push(h('div', { class: 'tabla-wrap' }, h('table', { class: 't' },
+      h('thead', null, h('tr', null, ['Cuadrilla', 'Charla', 'ATS', 'PETAR', 'EPP', 'Vehículo', 'Inspección semana'].map(function (t) { return h('th', null, t); }))),
+      h('tbody', null, P.hoyRows.map(function (r) {
+        return h('tr', null, h('td', null, h('b', null, r.jefe), h('br'), h('small', { class: 'muted' }, r.area + ' · ' + r.trabajo + ' · ' + r.personas + ' pers.')),
+          h('td', null, tagEstado(r.charla)), h('td', null, tagEstado(r.ats)), h('td', null, tagEstado(r.petar)),
+          h('td', null, h('span', { class: 'tag ' + (r.eppOk ? 't-ok' : 't-pen') }, r.epp)), h('td', null, tagEstado(r.vehiculo)),
+          h('td', null, r.inspeccion ? tagEstado('hecho') : tagEstado('falta')));
+      })))));
+    return out;
+  }
+
+  function psRevisar(P) {
+    var k = P.kDocs;
+    var out = [h('div', { class: 'kpis' }, kpi(k.total, 'Fotos subidas'), kpi(k.porRevisar, 'Por revisar', true), kpi(k.aprobados, 'Aprobadas'), kpi(k.anulados, 'Anuladas'), kpi(k.ats, 'ATS'), kpi(k.charlas, 'Charlas'))];
+    if (!P.porRevisar.length) { out.push(card(null, 'No hay fotos por revisar.')); return out; }
+    P.porRevisar.forEach(function (r) {
+      var acc = function (ok, motivo) {
+        accion('Guardando…', servidor('revisarRegistro', TOKEN, { id: r.id, ok: ok, motivo: motivo || '' }), function () { aviso(ok ? 'Aprobado.' : 'Anulado: se avisó al jefe de cuadrilla.'); panelSsoma(); }).catch(silencio);
+      };
+      out.push(card((r.tipo === 'ATS' ? 'ATS' : 'Charla') + ' · ' + r.nombre, dmy(r.fecha) + ' ' + r.hora + ' · ' + r.area + ' · ' + r.trabajo + (r.nitidez ? ' · ⚠ posible poca nitidez' : ''),
+        h('div', { class: 'fila', style: 'flex-wrap:wrap' },
+          h('button', { type: 'button', class: 'btn sec chico', onclick: function () { verArchivo(servidor('verRegistro', TOKEN, { id: r.id })); } }, 'Ver foto'),
+          P.puedeRevisar ? h('button', { type: 'button', class: 'btn verde chico', onclick: function () { acc(true); } }, 'Aprobar') : null,
+          P.puedeRevisar ? h('button', { type: 'button', class: 'btn sec chico', onclick: function () { pedirMotivo('Anular ' + (r.tipo === 'ATS' ? 'ATS' : 'charla') + ' de ' + r.nombre, function (m) { acc(false, m); }); } }, 'Anular') : null)));
+    });
+    return out;
+  }
+
+  function psCumplimiento(P) {
+    var et = P.semanas.map(semCorta);
+    var out = [card('Mínimo de ATS y charla', '1 ATS + 1 charla por día trabajado de cada cuadrilla. Las fotos anuladas no cuentan. Puntos de la semana en curso (sáb → vie): ● ATS y charla · ◐ parcial · ○ faltó.')];
+    if (!P.cumplimiento.length) { out.push(card(null, 'Sin cuadrillas en el periodo.')); return out; }
+    var punto = { ok: '●', parcial: '◐', falta: '○', hoy: '◌', '-': '·', '': '·' };
+    out.push(h('div', { class: 'tabla-wrap' }, h('table', { class: 't' },
+      h('thead', null, h('tr', null, [h('th', null, 'Cuadrilla')].concat(et.map(function (t, i) { return h('th', { style: 'text-align:center' }, i === et.length - 1 ? t + ' · en curso' : t); })))),
+      h('tbody', null, P.cumplimiento.map(function (c) {
+        return h('tr', null, [h('td', null, h('b', null, c.jefe), h('br'), h('small', { class: 'muted' }, c.area))].concat(c.semanas.map(function (v, i) {
+          return h('td', { class: 'n ' + claseCelda(v) }, v == null ? '—' : v + '%', i === c.semanas.length - 1 ? h('div', { class: 'puntos' }, c.diasSemana.map(function (dd) { return punto[dd] || '·'; }).join('')) : null);
+        })));
+      })))));
+    var conDatos = P.tendencia.filter(function (v) { return v != null; });
+    out.push(card('Tendencia de llenado', 'Promedio de ' + conDatos.length + ' semanas: ' + (conDatos.length ? Math.round(conDatos.reduce(function (a, b) { return a + b; }, 0) / conDatos.length) : 0) + ' % · meta 100 %',
+      lineaTendencia(P.tendencia, et)));
+    return out;
+  }
+
+  function psObservaciones(P) {
+    var o = P.observaciones, pct = o.total ? Math.round(100 * o.levantadas / o.total) : 0;
+    var out = [h('div', { class: 'card' }, h('p', { class: 'sec-t', style: 'margin:0' }, 'Levantamiento de observaciones'),
+      h('div', { class: 'fila', style: 'justify-content:space-between;align-items:baseline;flex-wrap:wrap' },
+        h('h2', { style: 'margin:0' }, o.levantadas + ' de ' + o.total + ' levantadas · quedan ' + (o.total - o.levantadas) + ' abiertas'), h('b', { style: 'font-size:34px' }, pct + '%')),
+      h('div', { class: 'prog' }, [[o.validadas, '#1a8a5a'], [o.enRevision, '#0B4F9E'], [o.pendientes, '#3b302b'], [o.rechazadas, '#c0392b']].map(function (x) { return h('i', { style: 'width:' + (o.total ? 100 * x[0] / o.total : 0) + '%;background:' + x[1] }); })),
+      h('p', { class: 'muted' }, [['Validadas', o.validadas, '#1a8a5a'], ['Por validar', o.enRevision, '#0B4F9E'], ['Pendientes', o.pendientes, '#3b302b'], ['Rechazadas por SSOMA', o.rechazadas, '#c0392b']]
+        .map(function (x) { return h('span', { style: 'margin-right:10px;white-space:nowrap' }, h('span', { style: 'color:' + x[2] }, '● '), x[0] + ' ', h('b', null, String(x[1]))); }),
+        o.promedioDias != null ? h('span', { style: 'white-space:nowrap' }, '· Tiempo promedio de levantamiento: ' + o.promedioDias + ' días') : null))];
+    var et = P.semanas.map(semCorta);
+    out.push(h('div', { class: 'grid2' },
+      card('Observaciones por semana', 'Detectadas (oscuro) y de ellas ya levantadas (verde)',
+        barrasDobles(o.porSemana, et)),
+      card('Por sección', 'Mayor a menor · % del total', hbars(o.porSeccion, o.total)),
+      card('Tipo de hallazgo', null, hbars(o.porTipo, o.total)),
+      card('Pendientes por área', null, hbars(o.pendientesPorArea)),
+      card('Reincidencias de EPP', 'Personas con 2 o más observaciones de EPP', hbars(o.reincidentes))));
+    var FIL = { 'Por validar': ['levantada'], 'Abiertas': ['abierta'], 'Rechazadas': ['rechazada'], 'Todas': ['abierta', 'levantada', 'rechazada'] };
+    var lista = h('div', { style: 'display:flex;flex-direction:column;gap:10px' });
+    function pintarLista() {
+      vaciar(lista);
+      var xs = o.lista.filter(function (x) { return FIL[PS.filtroObs].indexOf(x.estado) >= 0; });
+      if (!xs.length) lista.appendChild(h('p', { class: 'muted' }, 'Nada en esta lista.'));
+      xs.slice(0, 80).forEach(function (x) {
+        var val = function (ok, motivo) { accion('Guardando…', servidor('validarObservacion', TOKEN, { id: x.id, ok: ok, motivo: motivo || '' }), function () { aviso(ok ? 'Observación validada.' : 'Rechazada: se avisó al responsable.'); panelSsoma(); }).catch(silencio); };
+        lista.appendChild(card(x.item + ' · ' + x.seccion, x.nombre + ' · ' + x.area + (x.placa ? ' · ' + x.placa : '') + ' · ' + x.tipo + ' · ' + dmy(x.fecha) +
+            (x.levantadoPor ? ' · levantada por ' + x.levantadoPor + (x.comentario ? ' (' + x.comentario + ')' : '') : '') + (x.motivo ? ' · motivo: ' + x.motivo : '') + (x.rechazos ? ' · rechazos: ' + x.rechazos : ''),
+          h('div', { class: 'fila', style: 'flex-wrap:wrap;align-items:center' }, tagEstado(x.estado),
+            x.foto ? h('button', { type: 'button', class: 'btn sec chico', onclick: function () { verArchivo(servidor('verRegistro', TOKEN, { obs: x.id })); } }, 'Ver foto') : null,
+            P.puedeRevisar && x.estado === 'levantada' ? h('button', { type: 'button', class: 'btn verde chico', onclick: function () { val(true); } }, 'Validar') : null,
+            P.puedeRevisar && x.estado === 'levantada' ? h('button', { type: 'button', class: 'btn sec chico', onclick: function () { pedirMotivo('Rechazar levantamiento: ' + x.item, function (m) { val(false, m); }); } }, 'Rechazar') : null,
+            x.estado !== 'levantada' ? h('button', { type: 'button', class: 'btn sec chico', onclick: function () { levantar(x, function () { panelSsoma(); }); } }, 'Levantar con foto') : null)));
+      });
+    }
+    pintarLista();
+    out.push(card('Lista de observaciones', null, chips(Object.keys(FIL), PS.filtroObs, function (v) { PS.filtroObs = v; pintarLista(); })), lista);
+    return out;
+  }
+
+  function psCobertura(P) {
+    var cob = P.cobertura, act = cob[cob.length - 1] || {}, cerradas = cob.slice(0, -1).filter(function (c) { return c.pct != null; });
+    var prom = cerradas.length ? Math.round(cerradas.reduce(function (a, c) { return a + c.pct; }, 0) / cerradas.length) : null;
+    var out = [h('div', { class: 'card' }, h('div', { class: 'fila', style: 'align-items:center;gap:16px;flex-wrap:wrap' },
+      h('b', { style: 'font-size:52px;line-height:1' }, (act.pct == null ? 0 : act.pct) + '%'),
+      h('p', { style: 'flex:1;min-width:240px;margin:0' }, h('b', null, 'Semana en curso (' + dmy(P.semanaActual) + ' → ' + dmy(sumarDiasCli(P.semanaActual, 6)) + '): '),
+        act.ok + ' de ' + act.total + ' unidades ya tienen inspección (cada cuadrilla con su inspección de equipos y cada persona con su check list de EPP).' +
+        (prom != null ? ' Promedio de ' + cerradas.length + ' semanas cerradas: ' + prom + ' %.' : ''))))];
+    out.push(card('Cobertura por semana', 'Meta 100 % · la última barra es la semana en curso',
+      barras(cob.map(function (c) { return c.pct; }), cob.map(function (c) { return semCorta(c.semana); }), { sufijo: '%', max: 100, meta: 100, actual: true })));
+    var porArea = {};
+    (act.unidades || []).forEach(function (u) { (porArea[u.area] = porArea[u.area] || []).push(u); });
+    Object.keys(porArea).forEach(function (a) {
+      var us = porArea[a], ok = us.filter(function (u) { return u.ok; }).length;
+      out.push(card(a + ' · ' + ok + '/' + us.length + ' (' + Math.round(100 * ok / us.length) + '%)', 'Cuadrillas y personas · ● inspeccionada · ○ falta',
+        h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' }, us.map(function (u) { return h('span', { class: 'tag ' + (u.ok ? 't-ok' : 't-pen') }, (u.ok ? '● ' : '○ ') + (u.tipo === 'cuadrilla' ? 'Cuadrilla ' : '') + u.nombre); }))));
+    });
+    return out;
+  }
+
+  function psAlertas(P) {
+    var out = [];
+    out.push(card('Accidentes e incidentes (30 días)', P.accidentes.length ? null : 'Sin reportes en los últimos 30 días.',
+      P.accidentes.map(function (a) { return h('div', { class: 'persona' }, h('span', { class: 'tx' }, h('b', null, a.tipo + ' · ' + (a.afectado || '—')), h('small', null, dmy(a.fecha) + ' ' + a.hora + (a.lesion ? ' · ' + a.lesion : '') + ' · ' + (a.estado || '')))); })));
+    out.push(card('PETAR por autorizar', P.petarPendientes ? P.petarPendientes + ' pendiente(s). Se autorizan en "' + (YO.rol === 'ssoma' ? 'Autorizaciones SSOMA' : 'Panel de Gerencia') + '".' : 'No hay PETAR pendientes.',
+      P.petarPendientes && vePanel() ? h('button', { type: 'button', class: 'btn sec chico', onclick: function () { MODULO = ''; panelG(); } }, 'Ir a autorizar') : null));
+    out.push(card('Vigencias por vencer (30 días)', P.vigencias.length ? null : 'Nada vence en los próximos 30 días.',
+      P.vigencias.map(function (v) { return h('div', { class: 'persona' }, h('span', { class: 'tx' }, h('b', null, v.tipo + ' · ' + v.ref), h('small', null, 'Vence ' + dmy(v.vence))), h('span', { class: 'tag ' + (v.dias < 0 ? 't-mal' : 't-pen') }, v.dias < 0 ? 'Vencido' : v.dias + ' días')); })));
+    var actual = P.sctr.filter(function (x) { return x.actual; });
+    out.push(card('SCTR y Vida Ley del mes', actual.length ? actual.map(function (x) { return x.tipo + ' ' + (x.constancia || ''); }).join(' · ') + ' cargados.' : 'Aún no se cargan las constancias de este mes.'));
+    return out;
+  }
+
+  function psInforme(P) {
+    var hoyD = new Date(), I = { anio: String(hoyD.getFullYear()), bimestre: String(Math.ceil((hoyD.getMonth() + 1) / 2)) };
+    var res = h('div', { class: 'fila', style: 'flex-wrap:wrap' });
+    if (!P.puedeRevisar) return [card('Informe bimestral', 'Lo generan SSOMA o el Gerente General.')];
+    return [card('Informe bimestral SSOMA para ON Empresas', 'Genera el Excel con todo el detalle (charlas, ATS, PETAR, EPP, inspecciones, vehicular, observaciones y accidentes) y un PDF resumen con el logo de ECAT. Ambos quedan también en Drive: SSOMA › Informes bimestrales.',
+      h('div', { class: 'dos' }, campo('Año', sel(I, 'anio', [String(hoyD.getFullYear() - 1), String(hoyD.getFullYear())])),
+        campo('Bimestre', sel(I, 'bimestre', [['1', 'Enero – febrero'], ['2', 'Marzo – abril'], ['3', 'Mayo – junio'], ['4', 'Julio – agosto'], ['5', 'Setiembre – octubre'], ['6', 'Noviembre – diciembre']]))),
+      h('button', { type: 'button', class: 'btn', onclick: function () {
+        accion('Generando informe…', servidor('informeSsoma', TOKEN, { anio: I.anio, bimestre: I.bimestre }), function (r) {
+          vaciar(res);
+          if (r.xlsx) res.appendChild(descargaB64(r.nombre + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', r.xlsx, 'Descargar Excel'));
+          res.appendChild(descargaB64(r.nombre + '.pdf', 'application/pdf', r.pdf, 'Descargar PDF resumen'));
+          aviso('Informe generado.');
+        }).catch(silencio);
+      } }, 'Generar informe'), res)];
+  }
+  function sumarDiasCli(iso, n) { var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+
+  /* ---------- Mi ficha: capacitaciones, certificados y EPP recibidos ---------- */
+  var COLOR_CERT = { vigente: 't-ok', 'por vencer': 't-pen', vencido: 't-mal', 'por validar': 't-pen', falta: 't-mal', rechazado: 't-mal', reemplazado: '' };
+  function tagCert(e) { return h('span', { class: 'tag ' + (COLOR_CERT[e] || '') }, e.charAt(0).toUpperCase() + e.slice(1)); }
+  function miFicha() {
+    accion('Cargando…', Promise.all([servidor('fichaPersonal', TOKEN, {}), servidor('misCertificados', TOKEN)]), function (r) { pintarFicha(r[0], r[1].tipos, true); }).catch(silencio);
+  }
+  function pintarFicha(F, tipos, propia, volver) {
+    var items = [];
+    items.push(card(F.faltan.length ? 'Te falta ' + F.faltan.length + ' requisito' + (F.faltan.length > 1 ? 's' : '') : 'Habilitado', F.faltan.length ?
+      'Requisitos sin certificado vigente o por validar: ' + F.faltan.join(', ') + '.' : 'Todos los requisitos básicos están vigentes: ' + F.requisitos.join(', ') + '.',
+      h('button', { type: 'button', class: 'btn', onclick: function () { formCertificado(F, tipos, propia, function () { if (propia) miFicha(); else fichaDe(F.dni); }); } }, 'Agregar certificado')));
+    items.push(h('p', { class: 'sec-t' }, 'Certificados (' + F.certs.length + ')'));
+    if (!F.certs.length) items.push(card(null, 'Aún no hay certificados cargados.'));
+    F.certs.forEach(function (c) {
+      items.push(card(c.tipo, (c.entidad ? c.entidad + ' · ' : '') + 'emitido ' + dmy(c.emitido) + (c.vence ? ' · vence ' + dmy(c.vence) : ' · sin vencimiento') + (c.resultado ? ' · ' + c.resultado : '') + (c.motivo ? ' · motivo: ' + c.motivo : ''),
+        h('div', { class: 'fila', style: 'align-items:center;flex-wrap:wrap' }, tagCert(c.estado),
+          c.archivo ? h('button', { type: 'button', class: 'btn sec chico', onclick: function () { verArchivo(servidor('verRegistro', TOKEN, { cert: c.id })); } }, 'Ver') : null)));
+    });
+    items.push(h('p', { class: 'sec-t' }, 'EPP recibidos (' + F.entregas.length + ')'));
+    if (!F.entregas.length) items.push(card(null, 'Sin entregas registradas.'));
+    F.entregas.forEach(function (e) {
+      items.push(card(dmy(e.fecha) + ' ' + e.hora, e.items.map(function (x) { return x.cantidad + ' ' + x.item + (x.talla ? ' (talla ' + x.talla + ')' : '') + ' · ' + x.motivo; }).join(' · ') + ' · entregó ' + e.entregaPor,
+        h('button', { type: 'button', class: 'btn sec chico', onclick: function () { verArchivo(servidor('verRegistro', TOKEN, { entrega: e.id })); } }, 'Ver constancia')));
+    });
+    pantalla(propia ? 'Mi ficha SSOMA' : F.nombre, F.area + ' · ' + F.puesto, volver || inicio, items, propia ? '' : 'ancho');
+  }
+  function formCertificado(F, tipos, propia, luego) {
+    var C = { tipo: '', resultado: 'Apto' };
+    var emo = h('div', { hidden: true }, campo('Resultado', sel(C, 'resultado', ['Apto', 'Apto con restricciones', 'No apto'])));
+    var otro = h('div', { hidden: true }, campo('Nombre de la capacitación', inp(C, 'otro')));
+    pantalla('Agregar certificado', F.nombre, function () { if (propia) miFicha(); else fichaDe(F.dni); }, [
+      card(null, propia ? 'SSOMA revisará el certificado antes de darlo por válido.' : 'Como SSOMA, el certificado queda validado al guardarlo.',
+        campo('Tipo', sel(C, 'tipo', tipos, 'Elige…', function (v) { emo.hidden = !/^Examen médico/.test(v); otro.hidden = v !== 'Otro'; })), otro,
+        campo('Entidad que lo emite', inp(C, 'entidad', { placeholder: 'Ej.: ON Empresas, clínica, centro de capacitación' })),
+        h('div', { class: 'dos' }, campo('Emitido', inp(C, 'emitido', { type: 'date' })), campo('Vence', inp(C, 'vence', { type: 'date' }))), emo,
+        tomaFoto(C, 'foto', { texto: 'Foto del certificado', documento: true })),
+      h('button', { type: 'button', class: 'btn', onclick: function () {
+        if (!C.tipo) { aviso('Elige el tipo.', true); return; }
+        if (!C.emitido) { aviso('Indica la fecha de emisión.', true); return; }
+        if (!C.foto) { aviso('Toma la foto del certificado.', true); return; }
+        accion('Guardando…', servidor('guardarCertificado', TOKEN, Object.assign({ dni: propia ? '' : F.dni }, C)), function (r) {
+          aviso(r.validacion === 'validado' ? 'Certificado registrado.' : 'Certificado enviado a SSOMA para validar.'); luego();
+        }).catch(silencio);
+      } }, 'Guardar certificado')
+    ]);
+  }
+
+  /* ---------- Entrega de EPP con firma ---------- */
+  function entregaEpp(dni, volver) {
+    accion('Cargando…', servidor('personalSsoma', TOKEN, {}), function (P) {
+      var E = { dni: dni || '', obs: '' }, marc = {};
+      var lista = h('div', { style: 'display:flex;flex-direction:column;gap:8px' });
+      P.eppItems.forEach(function (it) {
+        var x = { cantidad: '1', talla: '', motivo: 'Reposición' };
+        var det = h('div', { class: 'dos', hidden: true }, campo('Cantidad', inp(x, 'cantidad', { inputmode: 'numeric' })), campo('Talla', inp(x, 'talla')),
+          campo('Motivo', sel(x, 'motivo', ['Nuevo ingreso', 'Reposición', 'Cambio por desgaste', 'Pérdida'])));
+        lista.appendChild(h('div', { class: 'card', style: 'padding:10px 12px;gap:8px' },
+          h('label', { class: 'chk' }, h('input', { type: 'checkbox', onchange: function (ev) { if (ev.target.checked) marc[it] = x; else delete marc[it]; det.hidden = !ev.target.checked; } }), h('span', null, it)), det));
+      });
+      pantalla('Entregar EPP', 'Registro con firma del trabajador · SIG-FOR-06', volver, [
+        card('Trabajador', null, campo('Quién recibe', sel(E, 'dni', P.personas.map(function (u) { return [u.dni, u.nombre + ' · ' + u.area]; }), 'Elige…'))),
+        h('p', { class: 'sec-t' }, 'EPP que entregas'), lista,
+        card('Firma del trabajador que recibe', 'Pásale el celular para que firme.', botonFirma(E, 'firma', 'Firma de quien recibe'), campo('Observaciones', txa(E, 'obs', { rows: 2 }))),
+        h('button', { type: 'button', class: 'btn', onclick: function () {
+          var items = Object.keys(marc).map(function (k) { return { item: k, cantidad: marc[k].cantidad, talla: marc[k].talla, motivo: marc[k].motivo }; });
+          if (!E.dni) { aviso('Elige al trabajador.', true); return; }
+          if (!items.length) { aviso('Marca lo que entregas.', true); return; }
+          if (!E.firma) { aviso('Falta la firma del trabajador.', true); return; }
+          accion('Guardando…', servidor('entregarEpp', TOKEN, { dni: E.dni, items: items, firma: E.firma, obs: E.obs }), function (r) {
+            aviso('Entrega registrada' + (r.cerradas ? ' y ' + r.cerradas + ' observación(es) de EPP cerrada(s).' : '.')); volver();
+          }).catch(silencio);
+        } }, 'Guardar entrega')
+      ]);
+    }).catch(silencio);
+  }
+
+  /* ---------- Panel: personal habilitado ---------- */
+  function fichaDe(dni) {
+    accion('Cargando ficha…', Promise.all([servidor('fichaPersonal', TOKEN, { dni: dni }), servidor('misCertificados', TOKEN)]), function (r) {
+      pintarFicha(r[0], r[1].tipos, false, function () { PS.pestana = 'personal'; panelSsoma(); });
+    }).catch(silencio);
+  }
+  function psPersonal(P, cont) {
+    accion('Cargando personal…', servidor('personalSsoma', TOKEN, { area: PS.area }), function (Q) {
+      vaciar(cont);
+      var total = Q.filas.length, ok = Q.filas.filter(function (f) { return f.habilitado; }).length;
+      poner(cont, h('div', { class: 'kpis' }, kpi(total ? Math.round(100 * ok / total) + '%' : '—', 'Personal habilitado (' + ok + '/' + total + ')', ok < total),
+        Q.porArea.map(function (a) { return kpi(Math.round(100 * a.ok / a.total) + '%', a.area + ' (' + a.ok + '/' + a.total + ')'); }),
+        kpi(Q.pendientes.length, 'Certificados por validar'), kpi(Q.porVencer.length, 'Vencidos o por vencer (30 días)'), kpi(Q.entregasMes, 'Entregas de EPP este mes')));
+      var acciones = h('div', { class: 'fila', style: 'flex-wrap:wrap' },
+        Q.puedeEntregar ? h('button', { type: 'button', class: 'btn chico', onclick: function () { entregaEpp('', function () { PS.pestana = 'personal'; panelSsoma(); }); } }, 'Entregar EPP con firma') : null);
+      if (Q.puedeConfigurar) {
+        var cfg = { v: Q.exigirCertPetar };
+        acciones.appendChild(h('label', { class: 'chk', style: 'align-items:center' }, h('input', { type: 'checkbox', checked: Q.exigirCertPetar, onchange: function (ev) {
+          accion('Guardando…', servidor('configSsoma', TOKEN, { exigirCertPetar: ev.target.checked }), function () { aviso(ev.target.checked ? 'Ahora el PETAR exige certificados vigentes.' : 'El PETAR solo avisará si faltan certificados.'); }).catch(silencio);
+        } }), h('span', null, 'Bloquear el PETAR si alguien no tiene sus certificados vigentes (si está apagado, solo avisa a SSOMA)')));
+      }
+      poner(cont, acciones);
+      if (Q.pendientes.length) {
+        poner(cont, h('p', { class: 'sec-t' }, 'Certificados por validar (' + Q.pendientes.length + ')'));
+        Q.pendientes.forEach(function (c) {
+          var val = function (ok, motivo) { accion('Guardando…', servidor('validarCertificado', TOKEN, { id: c.id, ok: ok, motivo: motivo || '' }), function () { aviso(ok ? 'Certificado validado.' : 'Certificado rechazado.'); PS.pestana = 'personal'; panelSsoma(); }).catch(silencio); };
+          poner(cont, card(c.tipo + ' · ' + c.nombre, c.area + (c.entidad ? ' · ' + c.entidad : '') + ' · emitido ' + dmy(c.emitido) + (c.vence ? ' · vence ' + dmy(c.vence) : '') + (c.resultado ? ' · ' + c.resultado : ''),
+            h('div', { class: 'fila', style: 'flex-wrap:wrap' },
+              h('button', { type: 'button', class: 'btn sec chico', onclick: function () { verArchivo(servidor('verRegistro', TOKEN, { cert: c.id })); } }, 'Ver'),
+              Q.puedeRevisar ? h('button', { type: 'button', class: 'btn verde chico', onclick: function () { val(true); } }, 'Validar') : null,
+              Q.puedeRevisar ? h('button', { type: 'button', class: 'btn sec chico', onclick: function () { pedirMotivo('Rechazar ' + c.tipo, function (m) { val(false, m); }); } }, 'Rechazar') : null)));
+        });
+      }
+      if (Q.porVencer.length) poner(cont, card('Vencidos o por vencer', null, Q.porVencer.map(function (c) {
+        return h('div', { class: 'persona' }, h('span', { class: 'tx' }, h('b', null, c.nombre), h('small', null, c.tipo + ' · vence ' + dmy(c.vence))), tagCert(c.estado));
+      })));
+      var corto = function (t) { return ({ 'Inducción SSOMA ECAT': 'Ind. SSOMA', 'Inducción ON Empresas': 'Ind. ON', 'Examen médico ocupacional (EMO)': 'EMO', 'Trabajo en altura': 'Altura',
+        'Izaje de cargas / rigger': 'Izaje', 'Manejo defensivo': 'Manejo def.', 'Primeros auxilios': 'Prim. aux.', 'Uso de extintores': 'Extintores', 'Riesgo eléctrico': 'Eléctrico', 'Espacios confinados': 'Esp. conf.' })[t] || t; };
+      poner(cont, h('p', { class: 'sec-t' }, 'Matriz de capacitaciones · toca un nombre para ver su ficha'));
+      poner(cont, h('div', { class: 'tabla-wrap' }, h('table', { class: 't' },
+        h('thead', null, h('tr', null, [h('th', null, 'Trabajador'), h('th', null, 'Estado')].concat(Q.tipos.map(function (t) { return h('th', { style: 'text-align:center' }, corto(t)); })))),
+        h('tbody', null, Q.filas.map(function (f) {
+          return h('tr', null, [h('td', null, h('a', { href: '#', onclick: function (ev) { ev.preventDefault(); fichaDe(f.dni); } }, h('b', null, f.nombre)), h('br'), h('small', { class: 'muted' }, f.area + ' · ' + f.puesto)),
+            h('td', null, h('span', { class: 'tag ' + (f.habilitado ? 't-ok' : 't-mal') }, f.habilitado ? 'Habilitado' : 'Falta ' + f.faltan.length))].concat(f.celdas.map(function (c) {
+            if (!c) return h('td', { style: 'text-align:center', class: 'muted' }, '·');
+            var col = { vigente: 'c4', 'por vencer': 'c1', vencido: 'c2', 'por validar': 'c0', falta: 'c0' }[c.estado] || '';
+            return h('td', { class: 'n ' + col, title: c.estado + (c.vence ? ' · vence ' + dmy(c.vence) : '') }, c.estado === 'falta' ? 'Falta' : (c.vence ? dmy(c.vence).slice(0, 5) + '/' + c.vence.slice(2, 4) : '✓'));
+          })));
+        })))));
+    }).catch(silencio);
+    return [cont];
+  }
+
+  /* ---------- Inspección semanal de herramientas y equipos (jefe) ---------- */
+  function inspeccion() {
+    var I = { resp: {}, obs: '' };
+    var lista = h('div', { style: 'display:flex;flex-direction:column;gap:10px' });
+    function pintar() {
+      vaciar(lista);
+      INSPECCION.forEach(function (sec) {
+        lista.appendChild(h('p', { class: 'sec-t', style: 'margin:6px 0 0' }, sec[0]));
+        sec[1].forEach(function (it) { var k = sec[0] + '|' + it; lista.appendChild(h('div', { class: 'item' }, h('span', null, it), seg(['B', 'M', 'NT', 'NA'], { B: 'b', M: 'm', NT: 'nt', NA: 'na' }, I.resp, k, it))); });
+      });
+    }
+    pintar();
+    var todos = function () { var a = []; INSPECCION.forEach(function (sec) { sec[1].forEach(function (it) { a.push(sec[0] + '|' + it); }); }); return a; };
+    pantalla('Inspección de herramientas y equipos', D.jornada ? D.jornada.trabajo : '', inicio, [
+      card(null, 'B = bueno, M = requiere cambio, NT = no tiene, NA = no aplica. Lo que marques en M o NT se vuelve una observación que hay que levantar con foto.',
+        h('button', { type: 'button', class: 'btn sec', onclick: function () { todos().forEach(function (k) { I.resp[k] = 'B'; }); pintar(); } }, 'Todo en buen estado'), lista,
+        tomaFoto(I, 'foto', { texto: 'Foto de las herramientas y equipos (opcional)', camara: 'environment' }),
+        campo('Observaciones', txa(I, 'obs', { rows: 2 }))),
+      h('p', { class: 'muted' }, 'Se firma con tu firma registrada.'),
+      h('button', { type: 'button', class: 'btn', onclick: function () {
+        var falta = todos().filter(function (k) { return !I.resp[k]; })[0];
+        if (falta) { aviso('Falta marcar: ' + falta.split('|')[1], true); return; }
+        accion('Guardando…', servidor('guardarInspeccion', TOKEN, { respuestas: I.resp, obs: I.obs, foto: I.foto }), function (r) {
+          aviso(r.observaciones ? 'Inspección guardada con ' + r.observaciones + ' observación(es) por levantar.' : 'Inspección guardada sin observaciones.'); inicio();
+        }).catch(silencio);
+      } }, 'Firmar y guardar')
+    ]);
   }
 
   /* ---------- asistencia ---------- */
