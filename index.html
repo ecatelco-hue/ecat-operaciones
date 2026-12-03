@@ -168,7 +168,7 @@ var VEH_SEM = ['Estado y desgaste de llantas', 'Llanta de repuesto, gata y llave
   'Botiquín completo', 'Extintor cargado y con precinto', 'Conos y triángulos', 'Tarjeta de propiedad y SOAT a bordo', 'Orden y limpieza de cabina y carga'];
 var LESIONES = ['Golpe / contusión', 'Corte / herida', 'Caída', 'Torcedura / esguince', 'Quemadura', 'Electrocución', 'Picadura / mordedura', 'Partícula en el ojo', 'Otra'];
 var PARTES = ['Cabeza', 'Ojos', 'Cara', 'Cuello', 'Espalda', 'Pecho / abdomen', 'Brazo', 'Mano / dedos', 'Pierna', 'Pie', 'Varias'];
-var VIGENCIAS_VEH = ['SOAT', 'Revisión técnica', 'Extintor'];
+var VIGENCIAS_VEH = ['SOAT', 'Revisión técnica', 'Extintor', 'Tarjeta de propiedad', 'Botiquín'];
 var TEMAS = [
   { a: '', t: 'Uso correcto e inspección del EPP', p: ['Revisa tu casco, lentes, guantes y zapatos antes de empezar: sin rajaduras, cortes ni desgaste.', 'El barbiquejo va siempre puesto cuando hay trabajo en altura o viento.', 'El EPP dañado se reporta y se cambia el mismo día; no se trabaja sin él.', 'El EPP es la última barrera: primero se elimina o controla el peligro.'] },
   { a: '', t: 'Orden y limpieza en el punto de trabajo', p: ['Un área ordenada evita tropiezos, caídas y pérdida de herramientas.', 'Cables, sogas y herramientas no deben cruzar la vereda sin señalizar.', 'Los restos se recogen durante el trabajo, no solo al final.', 'Al retirarse, el punto debe quedar mejor de como se encontró.'] },
@@ -249,16 +249,231 @@ var PETAR = {
       { k: 'ope', cargo: 'OPERADOR DE GRÚA' }] }
 };
 
-// Inspección semanal de cuadrilla (SIG-FOR-05): sección → ítems. B = bueno, M = requiere cambio, NT = no tiene, NA = no aplica.
+// Inspección de cuadrilla según los formatos de ECAT: SIG-FOR-03 herramientas, SIG-FOR-07 escaleras, SIG-FOR-05 botiquín y SIG-FOR-06 extintor.
+// malos: respuestas que abren una observación por levantar.
 var INSPECCION = [
-  ['Herramientas manuales', ['Alicates y pelacables', 'Destornilladores', 'Llaves y juego de dados', 'Cuchilla / cortador', 'Martillo y comba', 'Wincha']],
-  ['Herramientas eléctricas', ['Taladro / rotomartillo', 'Extensiones y enchufes sin daño', 'Guardas y protecciones']],
-  ['Kit de fibra óptica', ['Fusionadora', 'Cortadora de precisión (cleaver)', 'Peladora de fibra', 'OTDR / power meter', 'Kit de limpieza (alcohol isopropílico y paños)']],
-  ['Escaleras', ['Peldaños y largueros sin daño', 'Zapatas antideslizantes', 'Seguros y sogas', 'Tarjeta de inspección vigente']],
-  ['Botiquín', ['Botiquín completo', 'Insumos y medicamentos vigentes']],
-  ['Señalización', ['Conos', 'Cinta o malla de seguridad', 'Letrero de hombres trabajando']],
-  ['Extintor', ['Carga vigente', 'Manómetro en zona verde', 'Precinto y tarjeta']]
+  { cod: 'SIG-FOR-03', titulo: 'Herramientas y equipos', ayuda: 'B = bueno · R = regular (operativo con observación) · M = malo (retirar y reemplazar) · NT = no tiene',
+    opciones: ['B', 'R', 'M', 'NT'], todoBien: 'B', malos: ['M', 'NT'], items: ['Máquina fusionadora de fibra óptica', 'OTDR', 'Cortadora de precisión (cleaver)', 'Peladora de fibra (stripper)',
+      'Peladora de chaqueta / cable', 'Power meter y fuente de luz', 'Localizador visual de fallas (VFL)', 'Kit de limpieza (alcohol isopropílico, paños)', 'Tijera para kevlar',
+      'Cuchilla / cúter retráctil', 'Alicate universal aislado', 'Alicate de corte aislado', 'Juego de destornilladores aislados', 'Llave francesa', 'Martillo',
+      'Taladro percutor con juego de brocas', 'Flejadora / bandeadora', 'Wincha', 'Linterna / linterna frontal', 'Escalera telescópica dieléctrica', 'Porta escalera',
+      'Conos de seguridad (4)', 'Malla / cinta de señalización'] },
+  { cod: 'SIG-FOR-07', titulo: 'Escaleras', ayuda: 'SI = cumple · NO = no cumple (la escalera no se usa) · NA = no aplica',
+    opciones: ['SI', 'NO', 'NA'], todoBien: 'SI', malos: ['NO'], items: ['Rieles / largueros sin fisuras, deformaciones ni golpes', 'Peldaños completos, firmes y sin deformaciones',
+      'Zapatas antideslizantes completas y en buen estado', 'Seguros / trabas de extensión operativos', 'Cuerda y polea de extensión en buen estado',
+      'Material dieléctrico (fibra de vidrio) sin daños ni fibras expuestas', 'Etiqueta de capacidad de carga y tipo legible', 'Limpia (sin grasa, aceite, barro ni pintura)',
+      'Sin reparaciones improvisadas (alambres, cintas, clavos)', 'Abrazadera / soporte para poste y cinta de sujeción', 'Porta escalera y sujeción en el vehículo',
+      'Tarjeta / cinta de color de inspección del mes'] },
+  { cod: 'SIG-FOR-05', titulo: 'Botiquín', ayuda: 'SI = completo y vigente · NO = falta o está vencido',
+    opciones: ['SI', 'NO'], todoBien: 'SI', malos: ['NO'], items: ['Alcohol de 70° (250 ml) · 1 frasco', 'Agua oxigenada (120 ml) · 1 frasco', 'Yodopovidona / jabón antiséptico (120 ml) · 1 frasco',
+      'Suero fisiológico (1 L) · 1 frasco', 'Gasas estériles 10 x 10 cm · 10 und', 'Apósitos estériles · 5 und', 'Esparadrapo 5 cm x 4.5 m · 1 rollo', 'Venda elástica 4" · 2 und',
+      'Venda elástica 6" · 2 und', 'Algodón (100 g) · 1 paquete', 'Curitas / banditas adhesivas · 20 und', 'Guantes quirúrgicos descartables · 5 pares', 'Tijera punta roma · 1 und',
+      'Pinza · 1 und', 'Termómetro · 1 und', 'Mascarilla para RCP (barrera) · 1 und', 'Férulas inmovilizadoras · 2 und', 'Collarín cervical · 1 und', 'Manta térmica · 1 und',
+      'Bolsa roja para residuos biocontaminados · 2 und', 'Bloqueador solar · 1 und', 'Manual / guía de primeros auxilios · 1 und'] },
+  { cod: 'SIG-FOR-06', titulo: 'Extintor del vehículo', ayuda: 'SI = conforme · NO = no conforme. ON pide una foto del extintor donde se vea la placa.',
+    opciones: ['SI', 'NO'], todoBien: 'SI', malos: ['NO'], foto: true, items: ['Manómetro en zona verde', 'Precinto y pasador', 'Manguera / boquilla', 'Etiqueta / tarjeta',
+      'Soporte y ubicación', 'Cilindro sin golpes / óxido'] }
 ];
+
+/* ====== Firebase · lectura rápida (etapa 1) ======
+   El servidor (Apps Script) sigue guardando todo en Google Sheets y copia cada cambio a Firestore.
+   La app lee de Firestore por internet directo (sin librerías) y guarda una copia en el celular:
+   la pantalla de inicio sale al instante y solo se descarga lo que cambió. */
+var ECATFB = (function () {
+  'use strict';
+  var CONF = { apiKey: 'AIzaSyA2BQmppDnanohxhElIT5-ZzJeccIjcGvo', projectId: 'ecat-operaciones' };
+  var FS = 'https://firestore.googleapis.com/v1/projects/' + CONF.projectId + '/databases/(default)/documents';
+  var K_SES = 'ecat_fb_ses_v1', K_DAT = 'ecat_fb_dat_v1';
+  // Cómo se trae cada colección: todo · día (hoy y ayer) · semana (8 días) · abiertas · mías (se vuelve a pedir completa)
+  var MODO = { usuarios: 'todo', vehiculos: 'todo', vigencias: 'todo', escenarios: 'todo', faltantes: 'todo',
+    asistencia: 'dia', jornadas: 'dia', miembros: 'dia', petar: 'dia', temas: 'dia', guias: 'dia', registros: 'semana',
+    observaciones: 'abiertas', certificaciones: 'mias', alertas: 'mias' };
+  var SOLAPE = 120000;   // 2 minutos de margen entre ejecuciones del servidor
+
+  function leer(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function grabar(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+  }
+  var ses = leer(K_SES), st = null;
+
+  function hoy() { return new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10); }
+  function sumar(iso, n) {
+    var p = iso.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n));
+    return d.toISOString().slice(0, 10);
+  }
+  function msDe(iso) { return new Date(iso + 'T00:00:00-05:00').getTime(); }
+  function carga(jwt) {
+    try { var b = jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
+      return JSON.parse(decodeURIComponent(escape(atob(b)))); } catch (e) { return {}; }
+  }
+
+  /* ---------- ingreso a Firebase (REST) ---------- */
+  function pedir(url, op) {
+    return fetch(url, op).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = JSON.parse(t); } catch (e) { /* sin JSON */ }
+        if (!r.ok) { var err = new Error((j && j.error && (j.error.message || j.error.status)) || ('HTTP ' + r.status)); err.status = r.status; throw err; }
+        return j;
+      });
+    });
+  }
+  function guardarSes(dni, id, refresh, segs) {
+    var c = carga(id);
+    ses = { dni: dni, id: id, refresh: refresh, exp: Date.now() + (Number(segs || 3600) - 120) * 1000, claves: c.claves || [dni, 'todos'], ok: !!c.ecat };
+    grabar(K_SES, ses);
+  }
+  function entrar(tokenPersonal, dni) {
+    return pedir('https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=' + CONF.apiKey, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: tokenPersonal, returnSecureToken: true })
+    }).then(function (j) { guardarSes(dni, j.idToken, j.refreshToken, j.expiresIn); return true; });
+  }
+  function salir() { ses = null; st = null; try { localStorage.removeItem(K_SES); } catch (e) { /* nada */ } }
+  function listoPara(dni) { return !!(ses && ses.dni === dni && ses.refresh); }
+  var renovando = null;
+  function idValido() {
+    if (!ses) return Promise.reject(new Error('sin sesión Firebase'));
+    if (ses.exp > Date.now() && ses.ok) return Promise.resolve(ses.id);
+    if (renovando) return renovando;
+    var dni = ses.dni;
+    renovando = pedir('https://securetoken.googleapis.com/v1/token?key=' + CONF.apiKey, {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(ses.refresh)
+    }).then(function (j) {
+      guardarSes(dni, j.id_token, j.refresh_token, j.expires_in);
+      if (!ses.ok) { salir(); throw new Error('reingresar'); }
+      return ses.id;
+    }, function (e) { if (e.status === 400 || e.status === 403) salir(); throw e; });
+    renovando.then(fin, fin);
+    function fin() { renovando = null; }
+    return renovando;
+  }
+
+  /* ---------- Firestore (REST) ---------- */
+  function valor(v) {
+    if (!v) return null;
+    if ('stringValue' in v) return v.stringValue;
+    if ('integerValue' in v) return Number(v.integerValue);
+    if ('doubleValue' in v) return v.doubleValue;
+    if ('booleanValue' in v) return v.booleanValue;
+    if ('nullValue' in v) return null;
+    if ('arrayValue' in v) return (v.arrayValue.values || []).map(valor);
+    if ('mapValue' in v) return campos(v.mapValue.fields || {});
+    return null;
+  }
+  function campos(f) { var o = {}; Object.keys(f || {}).forEach(function (k) { o[k] = valor(f[k]); }); return o; }
+  function aValor(x) {
+    if (typeof x === 'number') return { integerValue: String(Math.floor(x)) };
+    if (Array.isArray(x)) return { arrayValue: { values: x.map(aValor) } };
+    return { stringValue: String(x) };
+  }
+  function idDe(nombre) { return nombre.split('/').pop(); }
+  function leerDoc(ruta) {
+    return idValido().then(function (id) {
+      return pedir(FS + '/' + ruta, { headers: { Authorization: 'Bearer ' + id } }).then(function (j) { return campos(j.fields); },
+        function (e) { if (e.status === 404) return null; throw e; });
+    });
+  }
+  // filtros: [[campo, operador, valor], …]  operadores: == > >= in
+  var OPS = { '==': 'EQUAL', '>': 'GREATER_THAN', '>=': 'GREATER_THAN_OR_EQUAL', 'in': 'IN' };
+  function consulta(col, filtros) {
+    var f = filtros.map(function (x) { return { fieldFilter: { field: { fieldPath: x[0] }, op: OPS[x[1]], value: aValor(x[2]) } }; });
+    var q = { from: [{ collectionId: col }] };
+    if (f.length === 1) q.where = f[0]; else if (f.length > 1) q.where = { compositeFilter: { op: 'AND', filters: f } };
+    return idValido().then(function (id) {
+      return pedir(FS + ':runQuery', { method: 'POST', headers: { Authorization: 'Bearer ' + id, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ structuredQuery: q }) });
+    }).then(function (filas) {
+      return (filas || []).filter(function (r) { return r.document; }).map(function (r) { var o = campos(r.document.fields); o._id = idDe(r.document.name); return o; });
+    });
+  }
+
+  /* ---------- copia local ---------- */
+  function abrir(dni) {
+    if (st && st.dni === dni) return st;
+    st = leer(K_DAT);
+    if (!st || st.dni !== dni) st = { dni: dni, epoca: 0, visto: {}, desde: {}, datos: {}, dia: '', cfg: null, sinc: 0 };
+    return st;
+  }
+  function guardar() {
+    if (grabar(K_DAT, st)) return;
+    // Sin espacio: se deja solo lo de hoy y se intenta otra vez.
+    var h = hoy();
+    ['registros', 'guias', 'asistencia', 'miembros', 'jornadas', 'petar', 'temas'].forEach(function (c) {
+      var m = st.datos[c] || {}; Object.keys(m).forEach(function (k) { if ((m[k].fecha || '') < h) delete m[k]; });
+    });
+    grabar(K_DAT, st);
+  }
+  function podar() {
+    var h = hoy(), lim = { dia: sumar(h, -1), semana: sumar(h, -8) };
+    Object.keys(MODO).forEach(function (c) {
+      var m = st.datos[c] || {}, l = lim[MODO[c]];
+      if (l) Object.keys(m).forEach(function (k) { if ((m[k].fecha || '') < l) delete m[k]; });
+      if (c === 'observaciones') Object.keys(m).forEach(function (k) { if (m[k].estado !== 'abierta' && m[k].estado !== 'rechazada') delete m[k]; });
+    });
+  }
+  function mezclar(c, docs) {
+    var m = st.datos[c] = st.datos[c] || {}, max = 0;
+    docs.forEach(function (d) {
+      if (d._t > max) max = d._t;
+      if (d._del) delete m[d._id]; else m[d._id] = d;
+    });
+    return max;
+  }
+  function inicialDesde(c) {
+    var modo = MODO[c], h = hoy();
+    if (modo === 'dia') return msDe(sumar(h, -1));
+    if (modo === 'semana') return msDe(sumar(h, -8));
+    return 0;
+  }
+  function traer(c, marca) {
+    var modo = MODO[c];
+    if (modo === 'mias') {
+      var p;
+      if (c === 'certificaciones') p = consulta(c, [['dni', '==', st.dni]]);
+      else p = Promise.all((ses.claves || []).map(function (k) { return consulta(c, [['para', '==', k], ['leida', '==', 'NO']]); }))
+        .then(function (l) { return [].concat.apply([], l); });
+      return p.then(function (docs) { st.datos[c] = {}; mezclar(c, docs); });
+    }
+    var primera = st.desde[c] == null;
+    var pasos = [];
+    if (primera && modo === 'abiertas') pasos.push(consulta(c, [['estado', 'in', ['abierta', 'rechazada']]]));
+    var desde = primera ? (modo === 'abiertas' ? marca - SOLAPE : inicialDesde(c)) : st.desde[c] - SOLAPE;
+    pasos.push(consulta(c, [['_t', '>', Math.max(0, desde)]]));
+    return Promise.all(pasos).then(function (l) {
+      var max = 0; l.forEach(function (docs) { max = Math.max(max, mezclar(c, docs)); });
+      st.desde[c] = Math.max(st.desde[c] || 0, max, primera ? Math.max(0, desde) : 0);
+    });
+  }
+  var enCurso = null;
+  // Trae lo que cambió. Devuelve true si hubo datos nuevos.
+  function sincronizar(dni) {
+    if (enCurso) return enCurso;
+    abrir(dni);
+    var cambio = false, h = hoy();
+    var pCfg = st.dia !== h || !st.cfg ? leerDoc('meta/config') : Promise.resolve(st.cfg);
+    enCurso = Promise.all([pCfg, leerDoc('meta/sync')]).then(function (r) {
+      var cfg = r[0] || {}, meta = r[1] || {};
+      if (!r[0]) throw new Error('Firebase aún no tiene datos');
+      if (cfg.epoca !== st.epoca) { st = { dni: dni, epoca: cfg.epoca, visto: {}, desde: {}, datos: {}, dia: '', cfg: null, sinc: 0 }; cambio = true; }
+      st.cfg = cfg; st.dia = h;
+      var tareas = Object.keys(MODO).filter(function (c) { return meta[c] != null && meta[c] !== st.visto[c]; }).map(function (c) {
+        return traer(c, meta[c]).then(function () { st.visto[c] = meta[c]; cambio = true; });
+      });
+      return Promise.all(tareas);
+    }).then(function () {
+      podar(); st.sinc = Date.now(); guardar();
+      return cambio;
+    });
+    enCurso.then(fin, fin);
+    function fin() { enCurso = null; }
+    return enCurso;
+  }
+  function filas(c) { var m = (st && st.datos[c]) || {}; return Object.keys(m).map(function (k) { return m[k]; }); }
+  function tieneCopia(dni) { abrir(dni); return !!(st.sinc && st.dia === hoy() && st.cfg); }
+  function config() { return (st && st.cfg) || {}; }
+
+  return { entrar: entrar, salir: salir, listoPara: listoPara, sincronizar: sincronizar, filas: filas, tieneCopia: tieneCopia, config: config, hoy: hoy, sumar: sumar };
+})();
 
 /* ====== ECAT OPERACIONES · fase 1 ====== */
 (function () {
@@ -305,16 +520,21 @@ var INSPECCION = [
     document.getElementById('cargaTxt').textContent = txt || 'Guardando…';
     document.getElementById('carga').className = on ? 'on' : '';
   }
+  // Funciones que solo leen. Cualquier otra marca los datos de inicio como desactualizados.
+  var SOLO_LEER = { inicio: 1, datosHoy: 1, panel: 1, panelSsoma: 1, personalSsoma: 1, fichaPersonal: 1, misCertificados: 1, verRegistro: 1, abrirDocumento: 1,
+    portalCliente: 1, fotoUsuario: 1, documentosVehiculos: 1, salir: 1 };
+  var SUCIO = false;
   function servidor(fn) {
     var args = Array.prototype.slice.call(arguments, 1);
+    if (!SOLO_LEER[fn]) SUCIO = true;
     if (window.ECAT_API) return porInternet(fn, args);
     return new Promise(function (ok, mal) {
       var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
         var m = (e && e.message) || String(e || 'Error');
-        if (m.indexOf('SESION:') >= 0) { TOKEN = ''; guardarLocal('ecat_token_v2', ''); aviso(m.replace(/^.*SESION:\s*/, ''), true); setTimeout(ingreso, 50); }
+        if (m.indexOf('SESION:') >= 0) { TOKEN = ''; ECATFB.salir(); guardarLocal('ecat_token_v2', ''); aviso(m.replace(/^.*SESION:\s*/, ''), true); setTimeout(ingreso, 50); }
         mal(new Error(m.replace(/^Error:\s*/, '').replace(/^.*SESION:\s*/, '')));
       });
-      r[fn].apply(r, args);
+      r.llamar(fn, args);
     });
   }
   // Versión publicada fuera de Google: llama al servidor sin cookies, así no importa cuántas cuentas tenga el celular.
@@ -328,7 +548,7 @@ var INSPECCION = [
       .then(function (j) {
         if (j && j.ok) return j.r;
         var m = String((j && j.e) || 'Error');
-        if (m.indexOf('SESION:') >= 0) { TOKEN = ''; guardarLocal('ecat_token_v2', ''); aviso(m.replace(/^.*SESION:\s*/, ''), true); setTimeout(ingreso, 50); }
+        if (m.indexOf('SESION:') >= 0) { TOKEN = ''; ECATFB.salir(); guardarLocal('ecat_token_v2', ''); aviso(m.replace(/^.*SESION:\s*/, ''), true); setTimeout(ingreso, 50); }
         throw new Error(m.replace(/^Error:\s*/, '').replace(/^.*SESION:\s*/, ''));
       });
   }
@@ -348,6 +568,7 @@ var INSPECCION = [
     if (!volver) cab.appendChild(h('img', { src: LOGO, alt: 'ECAT Networks & Services' }));
   }
   function pantalla(titulo, sub, volver, contenido, clase) {
+    PANT = '';
     document.body.classList.toggle('ancho', clase === 'ancho');
     encabezado(titulo, sub, volver, clase);
     vaciar(app); poner(app, contenido); window.scrollTo(0, 0);
@@ -525,7 +746,11 @@ var INSPECCION = [
       if (F.codigo != null && !F.firma) { aviso('Registra tu firma.', true); return; }
       accion('Ingresando…', servidor('ingresar', F), function (r) {
         if (r.necesitaCodigo) { F.codigo = ''; ingreso(F); return; }
-        TOKEN = r.token; guardarLocal('ecat_token_v2', TOKEN); YO = r.yo; inicio();
+        TOKEN = r.token; guardarLocal('ecat_token_v2', TOKEN); YO = r.yo;
+        ECATFB.salir(); SUCIO = true;
+        if (!r.fb) { inicio(); return; }
+        cargando(true, 'Ingresando…');
+        ECATFB.entrar(r.fb, YO.dni).catch(function (e) { console.warn('Firebase', e); }).then(function () { cargando(false); inicio(); });
       }).catch(silencio);
     }
   }
@@ -639,7 +864,7 @@ var INSPECCION = [
         lista,
         h('div', { class: 'fila' }, h('button', { type: 'button', class: 'btn sec chico', onclick: alertas }, 'Mis alertas'),
           h('button', { type: 'button', class: 'btn sec chico', onclick: cambiarClave }, 'Cambiar clave'),
-          h('button', { type: 'button', class: 'btn sec chico', onclick: function () { servidor('salir', TOKEN).catch(silencio); TOKEN = ''; YO = null; guardarLocal('ecat_token_v2', ''); ingreso(); } }, 'Salir'))
+          h('button', { type: 'button', class: 'btn sec chico', onclick: function () { servidor('salir', TOKEN).catch(silencio); TOKEN = ''; YO = null; ECATFB.salir(); guardarLocal('ecat_token_v2', ''); ingreso(); } }, 'Salir'))
       ]);
       pintar();
     }).catch(silencio);
@@ -699,6 +924,8 @@ var INSPECCION = [
      ===================================================================== */
   function esJefe() { return ['jefe', 'coordinador', 'supervisor', 'gerente', 'admin', 'invitado'].indexOf(YO.rol) >= 0; }
   function esInvitado() { return YO && YO.rol === 'invitado'; }
+  function esGerente() { return YO && YO.rol === 'gerente'; }
+  function listoParaFormatos() { return !!D.asistencia || esGerente(); }   // el Gerente no necesita marcar asistencia
   // Invitado: cada formato se prueba una sola vez (el servidor también lo controla).
   function probar(clave, fn) {
     return function () {
@@ -710,14 +937,167 @@ var INSPECCION = [
   function esChofer() { return YO.chofer || ['chofer', 'gerente', 'admin', 'supervisor', 'invitado'].indexOf(YO.rol) >= 0; }
   function vePanel() { return ['gerente', 'admin', 'ssoma'].indexOf(YO.rol) >= 0 || YO.accesoTotal; }
 
+  // Inicio rápido: si ya hay datos de hoy y nada cambió, se pinta al instante y se actualiza en segundo plano.
+  var PANT = '';
+  function pintarActual() { if (MODULO === 'ssoma') { pintarSsoma(); PANT = 'ssoma'; } else { pintarInicio(); PANT = 'inicio'; } }
+  function hoyLocal() { var d = new Date(Date.now() - 5 * 3600000); return d.toISOString().slice(0, 10); }   // hora de Lima
+  function guardarCopia() { guardarLocal('ecat_yo_v2', YO); try { localStorage.setItem('ecat_datos_v1', JSON.stringify({ dni: YO && YO.dni, d: D })); } catch (e) { /* sin espacio */ } }
+  function leerCopia() { try { var c = JSON.parse(localStorage.getItem('ecat_datos_v1') || 'null'); return c && YO && c.dni === YO.dni && c.d && c.d.hoy === hoyLocal() ? c.d : null; } catch (e) { return null; } }
   function inicio() {
     if (!TOKEN) { ingreso(); return; }
     if (YO && YO.rol === 'cliente') { portal(); return; }
-    accion('Cargando…', servidor('datosHoy', TOKEN), function (d) { D = d; YO = d.yo; if (MODULO === 'ssoma') pintarSsoma(); else pintarInicio(); }).catch(function () { if (!TOKEN) ingreso(); });
+    if (usaFb()) {
+      var sucio = SUCIO; SUCIO = false;
+      var local = !sucio && ECATFB.tieneCopia(YO.dni) ? datosLocal() : null;
+      if (local) {
+        D = local; YO = local.yo; pintarActual();
+        actualizarFb();
+        return;
+      }
+      accion(sucio ? 'Actualizando…' : 'Cargando…', traerDatos(), function (d) { D = d; YO = d.yo; guardarCopia(); pintarActual(); }).catch(function () { if (!TOKEN) ingreso(); });
+      return;
+    }
+    var copia = !SUCIO && D && D.hoy === hoyLocal() ? D : (!SUCIO ? leerCopia() : null);
+    if (copia) {
+      D = copia; pintarActual();
+      servidor('datosHoy', TOKEN).then(function (d) {
+        D = d; YO = d.yo; guardarCopia();
+        if (PANT === 'inicio' || PANT === 'ssoma') pintarActual();
+      }).catch(function () { /* se queda con lo que hay */ });
+      prepararFb();
+      return;
+    }
+    SUCIO = false;
+    accion('Cargando…', servidor('datosHoy', TOKEN), function (d) { D = d; YO = d.yo; guardarCopia(); pintarActual(); prepararFb(); }).catch(function () { if (!TOKEN) ingreso(); });
+  }
+
+  /* ---------- Firebase: lectura rápida ---------- */
+  function usaFb() { return !!(YO && YO.rol !== 'invitado' && YO.rol !== 'cliente' && ECATFB.listoPara(YO.dni)); }
+  // Usuario que ya tenía sesión antes de Firebase: se pide su llave en segundo plano; la próxima vez carga al instante.
+  var pidiendoFb = false;
+  function prepararFb() {
+    if (pidiendoFb || !YO || YO.rol === 'invitado' || YO.rol === 'cliente' || ECATFB.listoPara(YO.dni)) return;
+    pidiendoFb = true;
+    servidor('tokenFirebase', TOKEN).then(function (t) { if (t) return ECATFB.entrar(t, YO.dni).then(function () { return ECATFB.sincronizar(YO.dni); }); })
+      .catch(function (e) { console.warn('Firebase', e); }).then(function () { pidiendoFb = false; });
+  }
+  function traerDatos() {
+    if (!usaFb()) return servidor('datosHoy', TOKEN);
+    return ECATFB.sincronizar(YO.dni).then(function () {
+      var d = datosLocal(); if (!d) throw new Error('sin datos locales'); return d;
+    }).catch(function (e) {
+      console.warn('Firebase: se usa el servidor', e);
+      if (e && e.message === 'reingresar') { ECATFB.salir(); prepararFb(); }
+      return servidor('datosHoy', TOKEN);
+    });
+  }
+  function actualizarFb() {
+    if (!usaFb()) return Promise.resolve(false);
+    return ECATFB.sincronizar(YO.dni).then(function (cambio) {
+      if (!cambio) return false;
+      var d = datosLocal(); if (!d) return false;
+      D = d; YO = d.yo;
+      if (PANT === 'inicio' || PANT === 'ssoma') pintarActual();
+      return true;
+    }).catch(function (e) { console.warn('Firebase', e); if (e && e.message === 'reingresar') prepararFb(); return false; });
+  }
+  // Mientras la app está abierta y a la vista, revisa cambios cada minuto (y al volver a ella).
+  setInterval(function () { if (!document.hidden && TOKEN) actualizarFb(); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && TOKEN) actualizarFb(); });
+
+  // Lo mismo que datosHoy del servidor, armado con la copia local de Firestore.
+  function datosLocal() {
+    var hoy = ECATFB.hoy();
+    function F(c) { return ECATFB.filas(c).sort(function (a, b) { return Number(a._n || 0) - Number(b._n || 0); }); }
+    var usuariosT = F('usuarios'), u0 = usuariosT.filter(function (u) { return u.dni === YO.dni; })[0];
+    if (!u0 || u0.estado !== 'activo') return null;
+    var yo = { perfil: u0.perfil, empresa: u0.empresa, dni: u0.dni, nombre: u0.nombre, area: u0.area, puesto: u0.puesto, rol: u0.rol, chofer: u0.chofer === 'SI',
+      accesoTotal: u0.accesoTotal === 'SI', tieneFirma: u0.tieneFirma === 'SI', gerente: u0.rol === 'gerente', licencia: u0.licencia, licVence: u0.licVence };
+    function rol(r) { return r.indexOf(yo.rol) >= 0; }
+    function diasHasta(iso) { var a = iso.split('-').map(Number), b = hoy.split('-').map(Number); return Math.round((Date.UTC(a[0], a[1] - 1, a[2]) - Date.UTC(b[0], b[1] - 1, b[2])) / 86400000); }
+    function trabajoTxt(j) { return [j.cir ? 'CIR ' + j.cir : (j.ot ? 'OT ' + j.ot : 'Sin CIR'), j.cliente, j.ubicacion].filter(String).join(' · '); }
+    function json(s) { try { return JSON.parse(s || '{}') || {}; } catch (e) { return {}; } }
+    var asis = F('asistencia').filter(function (a) { return a.fecha === hoy; });
+    var mia = asis.filter(function (a) { return a.dni === yo.dni; })[0] || null;
+    var jornadas = F('jornadas').filter(function (j) { return j.fecha === hoy; });
+    var miembros = F('miembros').filter(function (m) { return m.fecha === hoy; });
+    var miJornada = jornadas.filter(function (j) { return j.jefeDni === yo.dni; })[0] || null;
+    var comoMiembro = miembros.filter(function (m) { return m.dni === yo.dni && m.estado === 'miembro'; }).map(function (m) {
+      var j = jornadas.filter(function (x) { return x.id === m.jornadaId; })[0];
+      return j ? { jornadaId: j.id, jefe: j.jefe, trabajo: trabajoTxt(j), firmado: !!m.firmadoEl } : null;
+    }).filter(Boolean);
+    var registros = F('registros');
+    var regs = registros.filter(function (r) { return r.fecha === hoy; });
+    var hechos = {}, anulados = [];
+    regs.forEach(function (r) {
+      if (r.revision === 'anulado') { if (miJornada && r.jornadaId === miJornada.id) anulados.push({ tipo: r.tipo, motivo: r.motivo, por: r.revisadoPor }); return; }
+      if (r.dni === yo.dni) hechos[r.tipo] = true;
+      if (miJornada && r.jornadaId === miJornada.id) hechos['J_' + r.tipo] = true;
+    });
+    var petars = F('petar').filter(function (p) { return p.fecha === hoy && miJornada && p.jornadaId === miJornada.id; })
+      .map(function (p) { return { id: p.id, tipo: p.tipo, estado: p.estado, resueltoPor: p.resueltoPor, comentario: p.comentario, foto: !!p.fotoUrl }; });
+    var invit = {}; usuariosT.forEach(function (u) { if (u.rol === 'invitado') invit[u.dni] = true; });
+    var activos = usuariosT.filter(function (u) { return u.estado === 'activo' && u.rol !== 'invitado'; });
+    asis = asis.filter(function (a) { return !invit[a.dni]; });
+    var temas = F('temas');
+    var tPropio = miJornada ? temas.filter(function (t) { return t.fecha === hoy && t.alcance === miJornada.id; })[0] : null;
+    var tGeneral = temas.filter(function (t) { return t.fecha === hoy && t.alcance === 'todas'; })[0];
+    var tt = tPropio || tGeneral;
+    var guias = F('guias');
+    function guia(tipo) { var g = guias.filter(function (x) { return x.jornadaId === miJornada.id && x.tipo === tipo; })[0]; return g ? json(g.datos) : null; }
+    var dow = new Date(hoy + 'T12:00:00Z').getUTCDay(), iniSem = ECATFB.sumar(hoy, -((dow + 1) % 7)), ini7 = ECATFB.sumar(hoy, -6);
+    var semanal = {}; registros.forEach(function (r) { if (r.tipo === 'VEH_SEM' && r.fecha >= ini7 && r.placa) semanal[r.placa] = r.fecha; });
+    // Certificados: mismo cálculo que el servidor, solo con los propios.
+    var req = json(ECATFB.config().certReq), vig = {};
+    F('certificaciones').forEach(function (c) {
+      if (c.validacion === 'rechazado') return;
+      var k = c.dni + '|' + c.tipo;
+      if (!vig[k] || (c.vence || '9999') > (vig[k].vence || '9999')) vig[k] = c;
+    });
+    var mios = Object.keys(vig).filter(function (k) { return k.indexOf(yo.dni + '|') === 0; }).map(function (k) {
+      var c = vig[k], dias = c.vence ? diasHasta(c.vence) : null;
+      return { tipo: c.tipo, estadoVig: c.validacion === 'pendiente' ? 'por validar' : (c.vence && c.vence < hoy ? 'vencido' : (dias != null && dias <= 30 ? 'por vencer' : 'vigente')) };
+    });
+    var porTipo = {}; mios.forEach(function (c) { porTipo[c.tipo] = c; });
+    var requisitos = Object.keys(req).filter(function (t) { return req[t] === 'todos'; });
+    if (u0.chofer === 'SI' || u0.rol === 'chofer') requisitos.push('Manejo defensivo');
+    var certs = { faltan: requisitos.filter(function (t) { var c = porTipo[t]; return !c || c.estadoVig === 'vencido' || c.estadoVig === 'por validar'; }),
+      porVencer: mios.filter(function (c) { return c.estadoVig === 'por vencer'; }).length, vencidos: mios.filter(function (c) { return c.estadoVig === 'vencido'; }).length };
+    var ssoma = activos.filter(function (u) { return u.rol === 'ssoma'; })[0];
+    var res = {
+      hoy: hoy, yo: yo, asistencia: mia ? { hora: mia.hora, lugar: mia.lugar, revisar: mia.revisar } : null,
+      tema: tt ? { tema: tt.tema, puntos: tt.puntos ? tt.puntos.split('\n') : [], definidoPor: tt.definidoPor, propio: !!tPropio } : { tema: '', puntos: [], definidoPor: '', propio: false },
+      escenarios: F('escenarios').filter(function (e) { return e.estado === 'activo'; }).map(function (e) { return { id: e.id, area: e.area, titulo: e.titulo, peligro: e.peligro, control: e.control, petar: e.petar }; }),
+      vehiculos: F('vehiculos').map(function (v) { return { placa: v.placa, tipo: v.tipo }; }),
+      hechos: hechos, comoMiembro: comoMiembro, petars: petars, anulados: anulados,
+      guias: miJornada ? { CHARLA: guia('CHARLA'), ATS: guia('ATS') } : {},
+      ssomaNombre: (ssoma || {}).nombre || 'CRISTIAN OMAR SILVESTRE RETAMOSO',
+      inspeccionSemana: !!miJornada && registros.some(function (r) { return r.tipo === 'INSP' && r.jornadaId && r.dni === yo.dni && r.fecha >= iniSem && r.revision !== 'anulado'; }),
+      observaciones: F('observaciones').filter(function (o) { return (o.estado === 'abierta' || o.estado === 'rechazada') && (o.dni === yo.dni || o.jefeDni === yo.dni); }).slice(-40)
+        .map(function (o) { return { id: o.id, fecha: o.fecha, seccion: o.seccion, item: o.item, tipo: o.tipo, nombre: o.nombre, placa: o.placa, estado: o.estado, motivo: o.motivo, origen: o.origen }; }),
+      panelSsoma: rol(['ssoma', 'gerente', 'admin', 'supervisor', 'coordinador']) || yo.accesoTotal, certs: certs,
+      entregaEpp: rol(['ssoma', 'gerente', 'admin', 'coordinador', 'supervisor']),
+      placaDelDia: miJornada ? miJornada.placa : (comoMiembro.length ? ((jornadas.filter(function (x) { return x.id === comoMiembro[0].jornadaId; })[0] || {}).placa || '') : ''),
+      alertas: F('alertas').filter(function (a) { return a.leida !== 'SI'; }).length,
+      faltantes: F('faltantes').filter(function (f) { return f.estado === 'pendiente'; }).map(function (f) { return { id: f.id, placa: f.placa, item: f.item, revision: f.revision, fecha: f.fecha }; }),
+      vigencias: F('vigencias').map(function (v) { var d = v.vence ? diasHasta(v.vence) : null; return { tipo: v.tipo, ref: v.ref, vence: v.vence, detalle: v.detalle, dias: d === d ? d : null }; }),
+      semanalVehiculo: semanal,
+      personas: activos.map(function (u) { return { dni: u.dni, nombre: u.nombre, area: u.area, puesto: u.puesto }; })
+    };
+    var conAs = asis.map(function (a) { return { dni: a.dni, nombre: a.nombre, puesto: a.puesto, hora: a.hora }; });
+    if (miJornada) {
+      res.jornada = { id: miJornada.id, area: miJornada.area, cir: miJornada.cir, ot: miJornada.ot, cliente: miJornada.cliente, ubicacion: miJornada.ubicacion, placa: miJornada.placa,
+        carpetaUrl: miJornada.carpetaUrl, trabajo: trabajoTxt(miJornada),
+        miembros: miembros.filter(function (m) { return m.jornadaId === miJornada.id && m.estado !== 'retirado'; })
+          .map(function (m) { return { dni: m.dni, nombre: m.nombre, estado: m.estado, motivo: m.motivo, detalle: m.detalle, firmado: !!m.firmadoEl, firmadoEl: m.firmadoEl }; }) };
+      res.conAsistencia = conAs;
+    } else if (rol(['jefe', 'coordinador', 'supervisor', 'gerente', 'admin', 'invitado'])) res.conAsistencia = conAs;
+    res.fuente = 'firebase';
+    return res;
   }
   var MODULO = '';   // módulo abierto: '' (inicio) o 'ssoma'
-  function salirModulo() { MODULO = ''; pintarInicio(); }
-  function recargar(luego) { return servidor('datosHoy', TOKEN).then(function (d) { D = d; YO = d.yo; if (luego) luego(); }); }
+  function salirModulo() { MODULO = ''; pintarInicio(); PANT = 'inicio'; }
+  function recargar(luego) { return traerDatos().then(function (d) { D = d; YO = d.yo; if (luego) luego(); }); }
 
   function pintarInicio() {
     var j = D.jornada, he = D.hechos, items = [];
@@ -727,7 +1107,11 @@ var INSPECCION = [
       items.push(h('div', { class: 'card aviso-amb', style: 'padding:10px 12px' }, h('p', { class: 'muted', style: 'color:#6B4100' },
         'Modo invitado (beta) · acceso hasta el ' + dmy(D.vence) + '. Cada formato se prueba una sola vez (' + nUsos + ' de 9 usados). Tus pruebas se guardan aparte y no se mezclan con los registros de ECAT.')));
     }
-    if (!D.asistencia) {
+    if (!D.asistencia && esGerente()) {
+      items.push(h('div', { class: 'card', style: 'padding:10px 12px;flex-direction:row;align-items:center;justify-content:space-between;gap:10px' },
+        h('p', { class: 'muted', style: 'margin:0' }, 'Asistencia opcional para ti. Tienes acceso a todos los formularios.'),
+        h('button', { type: 'button', class: 'btn sec chico', style: 'flex:none', onclick: asistencia }, 'Marcar')));
+    } else if (!D.asistencia) {
       items.push(card('Marca tu asistencia', 'Antes de cualquier formato: selfie en el lugar de trabajo. La hora y la ubicación se registran solas.',
         h('button', { type: 'button', class: 'btn', onclick: probar('asistencia', asistencia) }, 'Marcar asistencia')));
     } else {
@@ -740,14 +1124,14 @@ var INSPECCION = [
           accion('Firmando…', servidor('firmarParticipacion', TOKEN, m.jornadaId), function () { aviso('Participación firmada.'); inicio(); }).catch(silencio);
         } }, 'Confirmo y firmo')));
     });
-    if (D.asistencia && esJefe()) {
+    if ((D.asistencia || esGerente()) && esJefe()) {
       var j0 = D.jornada, pendF = j0 ? j0.miembros.filter(function (m) { return m.estado === 'miembro' && !m.firmado; }).length : 0;
       items.push(tarea('Mi cuadrilla', j0 ? j0.trabajo + ' · ' + j0.miembros.filter(function (m) { return m.estado === 'miembro'; }).length + ' integrantes' + (pendF ? ' · ' + pendF + ' sin firmar' : '') : 'Datos del trabajo y compañeros',
         j0 ? (pendF ? PEN('Firmas') : OK('Lista')) : PEN(), probar('cuadrilla', cuadrilla)));
     }
     items.push(h('p', { class: 'sec-t' }, 'Módulos'));
     var pendS = pendientesSsoma();
-    items.push(h('button', { type: 'button', class: 'modulo', id: 'modSsoma', onclick: function () { MODULO = 'ssoma'; pintarSsoma(); } },
+    items.push(h('button', { type: 'button', class: 'modulo', id: 'modSsoma', onclick: function () { MODULO = 'ssoma'; pintarActual(); } },
       h('span', { class: 'ic s' }, 'S'), h('span', { class: 'tx' }, h('b', null, 'SSOMA'),
         h('small', null, 'Charla, ATS, PETAR, EPP, vehicular, inspección de equipos y observaciones')), pendS ? h('span', { class: 'tag t-pen' }, pendS + ' pendiente' + (pendS > 1 ? 's' : '')) : h('span', { class: 'tag t-ok' }, 'Al día')));
     if (D.panelSsoma) items.push(h('button', { type: 'button', class: 'modulo', id: 'modPanelSsoma', onclick: function () { panelSsoma(); } },
@@ -758,14 +1142,15 @@ var INSPECCION = [
     if (vePanel()) items.push(tarea(YO.rol === 'ssoma' ? 'Autorizaciones SSOMA' : 'Panel de Gerencia', 'Validaciones, autorizaciones, alertas y reportes', D.alertas ? PEN(D.alertas + ' alertas') : null, panelG));
     else items.push(tarea('Mis alertas', null, D.alertas ? PEN(D.alertas + ' nuevas') : null, alertas));
     items.push(h('div', { class: 'fila' }, h('button', { type: 'button', class: 'btn sec chico', onclick: cambiarClave }, 'Cambiar clave'),
-      h('button', { type: 'button', class: 'btn sec chico', onclick: function () { servidor('salir', TOKEN).catch(silencio); TOKEN = ''; guardarLocal('ecat_token_v2', ''); ingreso(); } }, 'Salir')));
+      h('button', { type: 'button', class: 'btn sec chico', onclick: function () { servidor('salir', TOKEN).catch(silencio); TOKEN = ''; ECATFB.salir(); guardarLocal('ecat_token_v2', ''); ingreso(); } }, 'Salir')));
     pantalla('Hoy · ' + dmy(D.hoy), sub, null, items, YO.rol === 'gerente' ? 'gerencia' : '');
   }
 
   function pendientesSsoma() {
-    if (!D.asistencia) return 0;
+    if (!listoParaFormatos()) return 0;
     var n = 0, he = D.hechos;
-    if (esJefe() && D.jornada) { if (!he.J_CHARLA) n++; if (!he.J_ATS) n++; if (!D.inspeccionSemana && !usado('inspeccion')) n++; }
+    if (esJefe() && D.jornada) { if (!he.J_CHARLA) n++; if (!he.J_ATS) n++; if (!D.inspeccionSemana && !usado('inspeccion')) n++;
+      n += (D.petars || []).filter(function (p) { return p.estado === 'autorizado' && !p.foto; }).length; }
     if (!he.EPP && !usado('epp')) n++;
     if (esChofer() && !he.VEH_DIA && !usado('vehicular')) n++;
     return n + (D.observaciones || []).length;
@@ -774,7 +1159,7 @@ var INSPECCION = [
   /* ---------- Módulo SSOMA (carga en campo) ---------- */
   function pintarSsoma() {
     var j = D.jornada, he = D.hechos, items = [];
-    if (!D.asistencia) {
+    if (!listoParaFormatos()) {
       items.push(card('Primero marca tu asistencia', 'Los formatos SSOMA se llenan después de la selfie de asistencia.',
         h('button', { type: 'button', class: 'btn', onclick: probar('asistencia', asistencia) }, 'Marcar asistencia')));
     }
@@ -782,20 +1167,24 @@ var INSPECCION = [
       items.push(h('div', { class: 'card aviso-amb', style: 'padding:10px 12px' }, h('p', { class: 'muted', style: 'color:#6B4100' },
         'SSOMA anuló la foto de ' + (a.tipo === 'ATS' ? 'ATS' : 'charla') + ' (' + (a.motivo || 'sin motivo') + '). Vuelve a subirla.')));
     });
-    if (D.asistencia && esJefe()) {
+    if (listoParaFormatos() && esJefe()) {
       items.push(h('p', { class: 'sec-t' }, 'Cuadrilla (lo llena el jefe)'));
-      if (!j) items.push(tarea('Mi cuadrilla', 'Primero arma la cuadrilla del día', PEN(), probar('cuadrilla', cuadrilla), 'destacada'));
+      if (!j && !esGerente()) items.push(tarea('Mi cuadrilla', 'Primero arma la cuadrilla del día', PEN(), probar('cuadrilla', cuadrilla), 'destacada'));
       else {
-        items.push(tarea('Charla de 5 minutos', 'Foto del formato llenado a mano', he.J_CHARLA ? OK('Subida') : PEN('Obligatorio'), probar('charla', charla), he.J_CHARLA ? '' : 'destacada'));
-        items.push(tarea('Escenarios y ATS', 'Marca los escenarios y sube la foto del ATS', he.J_ATS ? OK('Subido') : PEN('Obligatorio'), probar('ats', ats), he.J_ATS ? '' : 'destacada'));
+        if (!j) items.push(tarea('Mi cuadrilla', 'Indica el trabajo (CIR / OT y lugar) para generar los formatos', PEN(), cuadrilla, 'destacada'));
+        var conTrabajo = function (fn) { return function () { if (D.jornada) fn(); else { aviso('Primero indica el trabajo: CIR u OT, lugar y quiénes participan.', true); cuadrilla(); } }; };
+        var gu = D.guias || {};
+        items.push(tarea('Charla de 5 minutos', '1) Llénala en la app · 2) foto del SIG-FOR-01 firmado', he.J_CHARLA ? OK('Subida') : (gu.CHARLA ? PEN('Falta foto') : PEN('Obligatorio')), probar('charla', conTrabajo(function () { charla(); })), he.J_CHARLA ? '' : 'destacada'));
+        items.push(tarea('ATS', '1) Llénalo en la app · 2) foto del ATS de ON firmado', he.J_ATS ? OK('Subido') : (gu.ATS ? PEN('Falta foto') : PEN('Obligatorio')), probar('ats', conTrabajo(function () { ats(); })), he.J_ATS ? '' : 'destacada'));
         var pets = D.petars || [];
-        var estPetar = pets.length ? (pets.every(function (p) { return p.estado === 'autorizado'; }) ? OK('Autorizado') : (pets.some(function (p) { return p.estado === 'rechazado'; }) ? ['Rechazado', 't-mal'] : PEN('Por autorizar'))) : null;
-        items.push(tarea('PETAR', 'Trabajo en altura o izaje', estPetar, usado('petar') ? function () { aviso('Ya usaste tu prueba de PETAR. ' + (estPetar ? 'Estado: ' + estPetar[0] + '.' : ''), true); } : petar));
-        items.push(tarea('Inspección de herramientas y equipos', 'Una vez por semana: herramientas, kit de fibra, escaleras, botiquín, señalización y extintor',
-          D.inspeccionSemana || usado('inspeccion') ? OK('Esta semana') : PEN('Semanal'), probar('inspeccion', inspeccion)));
+        var estPetar = pets.length ? (pets.every(function (p) { return p.estado === 'autorizado' && p.foto; }) ? OK('Completo') : pets.some(function (p) { return p.estado === 'autorizado' && !p.foto; }) ? PEN('Falta foto') :
+          (pets.some(function (p) { return p.estado === 'rechazado'; }) ? ['Rechazado', 't-mal'] : PEN('Por autorizar'))) : null;
+        items.push(tarea('PETAR', 'Opcional · altura o izaje, si SSOMA no está con la cuadrilla', estPetar, usado('petar') ? function () { aviso('Ya usaste tu prueba de PETAR. ' + (estPetar ? 'Estado: ' + estPetar[0] + '.' : ''), true); } : conTrabajo(petar)));
+        items.push(tarea('Inspección de herramientas y equipos', 'Semanal: herramientas (SIG-FOR-03), escaleras (07), botiquín (05) y extintor (06)',
+          D.inspeccionSemana || usado('inspeccion') ? OK('Esta semana') : PEN('Semanal'), probar('inspeccion', conTrabajo(inspeccion))));
       }
     }
-    if (D.asistencia) {
+    if (listoParaFormatos()) {
       items.push(h('p', { class: 'sec-t' }, 'Individual'));
       items.push(tarea('Mi check list de EPP', 'Cada uno revisa sus propios EPP', he.EPP ? OK() : PEN(), probar('epp', epp)));
       if (esChofer()) {
@@ -852,7 +1241,7 @@ var INSPECCION = [
   function tagEstado(e) {
     var m = { aprobado: ['Aprobado', 't-ok'], 'por revisar': ['Por revisar', 't-pen'], anulado: ['Anulado', 't-mal'], falta: ['Falta', 't-mal'], autorizado: ['Autorizado', 't-ok'],
       pendiente: ['Por autorizar', 't-pen'], rechazado: ['Rechazado', 't-mal'], 'no aplica': ['No aplica', ''], hecho: ['Hecho', 't-ok'], 'sin vehículo': ['Sin vehículo', ''],
-      abierta: ['Abierta', 't-pen'], levantada: ['Por validar', 't-pen'], validada: ['Validada', 't-ok'], rechazada: ['Rechazada', 't-mal'] };
+      'falta foto': ['Autorizado · falta foto', 't-pen'], opcional: ['Opcional', ''], 'ssoma en campo': ['SSOMA en campo', 't-ok'], abierta: ['Abierta', 't-pen'], levantada: ['Por validar', 't-pen'], validada: ['Validada', 't-ok'], rechazada: ['Rechazada', 't-mal'] };
     var x = m[e] || [e, '']; return h('span', { class: 'tag ' + x[1] }, x[0]);
   }
   function barras(vals, etiquetas, opc) {
@@ -909,7 +1298,7 @@ var INSPECCION = [
 
   function pintarPanelSsoma(P) {
     var PEST = [['hoy', 'Hoy'], ['revisar', 'Por revisar (' + P.kDocs.porRevisar + ')'], ['cumplimiento', 'ATS · Charla'], ['observaciones', 'Observaciones (' + (P.observaciones.pendientes + P.observaciones.rechazadas + P.observaciones.enRevision) + ')'],
-      ['cobertura', 'Cobertura semanal'], ['personal', 'Personal habilitado'], ['alertas', 'Alertas'], ['informe', 'Informe bimestral']];
+      ['cobertura', 'Cobertura semanal'], ['personal', 'Personal habilitado'], ['documentos', 'Documentos'], ['alertas', 'Alertas'], ['informe', 'Informe bimestral']];
     var filtros = h('div', { class: 'fila', style: 'flex-wrap:wrap;align-items:flex-end' },
       P.soloArea ? h('span', { class: 'tag' }, P.area) : campo('Área', sel(PS, 'area', [['', 'Todas las áreas']].concat(P.areas.map(function (a) { return [a, a]; })))),
       campo('Semanas', sel(PS, 'semanas', [[4, '4 semanas'], [8, '8 semanas'], [12, '12 semanas'], [16, '16 semanas']])),
@@ -918,7 +1307,7 @@ var INSPECCION = [
       PS.pestana = PEST.filter(function (x) { return x[1] === v; })[0][0]; pintarPanelSsoma(P);
     });
     var cuerpo = PS.pestana === 'personal' ? psPersonal(P, h('div', { style: 'display:flex;flex-direction:column;gap:12px' })) :
-      ({ hoy: psHoy, revisar: psRevisar, cumplimiento: psCumplimiento, observaciones: psObservaciones, cobertura: psCobertura, alertas: psAlertas, informe: psInforme }[PS.pestana] || psHoy)(P);
+      ({ documentos: psDocumentos, hoy: psHoy, revisar: psRevisar, cumplimiento: psCumplimiento, observaciones: psObservaciones, cobertura: psCobertura, alertas: psAlertas, informe: psInforme }[PS.pestana] || psHoy)(P);
     pantalla('Panel SSOMA', (P.area || 'Todas las áreas') + ' · semana del ' + dmy(P.semanaActual) + ' (sáb → vie)', function () { MODULO = ''; inicio(); }, [filtros, pest].concat(cuerpo), 'ancho');
   }
 
@@ -1030,6 +1419,42 @@ var INSPECCION = [
         h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' }, us.map(function (u) { return h('span', { class: 'tag ' + (u.ok ? 't-ok' : 't-pen') }, (u.ok ? '● ' : '○ ') + (u.tipo === 'cuadrilla' ? 'Cuadrilla ' : '') + u.nombre); }))));
     });
     return out;
+  }
+
+  function psDocumentos(P) {
+    var F = { tipo: 'Todos', q: '' };
+    var tipos = ['Todos'].concat(P.documentos.map(function (d) { return d.nombreTipo; }).filter(function (v, i, a) { return a.indexOf(v) === i; }));
+    var lista = h('div', { style: 'display:flex;flex-direction:column;gap:8px' });
+    function pintar() {
+      vaciar(lista);
+      var q = F.q.toUpperCase();
+      var xs = P.documentos.filter(function (d) { return (F.tipo === 'Todos' || d.nombreTipo === F.tipo) && (!q || (d.nombre + ' ' + d.trabajo + ' ' + dmy(d.fecha) + ' ' + d.area).toUpperCase().indexOf(q) >= 0); });
+      if (!xs.length) lista.appendChild(h('p', { class: 'muted' }, 'Sin documentos con ese filtro.'));
+      xs.slice(0, 120).forEach(function (d) {
+        lista.appendChild(h('div', { class: 'persona' }, h('span', { class: 'tx' }, h('b', null, d.nombreTipo + ' · ' + d.trabajo), h('small', null, dmy(d.fecha) + ' ' + d.hora + ' · ' + d.nombre + ' · ' + d.area + (d.resultado ? ' · ' + d.resultado : ''))),
+          d.revision ? tagEstado({ pendiente: 'por revisar', aprobado: 'aprobado', anulado: 'anulado' }[d.revision] || d.revision) : null,
+          d.foto ? h('button', { type: 'button', class: 'btn sec chico', style: 'flex:none', onclick: function () { verArchivo(servidor('verRegistro', TOKEN, { id: d.id })); } }, d.guia ? 'Foto' : 'Ver') : null,
+          d.guia ? h('button', { type: 'button', class: 'btn sec chico', style: 'flex:none', onclick: function () { verArchivo(servidor('verRegistro', TOKEN, { id: d.id, guia: true })); } }, 'Guía') : null));
+      });
+    }
+    var buscar = inp(F, 'q', { placeholder: 'Nombre, CIR / OT, fecha o área' }); buscar.addEventListener('input', pintar);
+    pintar();
+    var veh = h('div', { class: 'grid2' });
+    servidor('documentosVehiculos', TOKEN).then(function (r) {
+      DOCS_VEH = r;
+      r.forEach(function (v) {
+        veh.appendChild(card(v.placa + ' · ' + v.tipo, null, VIGENCIAS_VEH.map(function (t) {
+          var x = v.vigencias.filter(function (y) { return y.tipo === t; })[0];
+          var e = x && !x.vence && x.detalle === 'No vence' ? ['No vence', 't-ok'] : !x || !x.vence ? ['Sin fecha', 't-pen'] : x.dias < 0 ? ['Vencido ' + dmy(x.vence), 't-mal'] : x.dias <= 30 ? ['Vence ' + dmy(x.vence), 't-pen'] : ['Vence ' + dmy(x.vence), 't-ok'];
+          return h('div', { class: 'fila', style: 'justify-content:space-between' }, h('span', null, t), h('span', { class: 'tag ' + e[1] }, e[0]));
+        }), v.archivos.length ? h('p', { class: 'sec-t', style: 'margin:6px 0 0' }, 'Archivos en Drive') : h('p', { class: 'muted' }, 'Sin archivos en Drive › Vehículos › ' + v.placa),
+          v.archivos.map(function (a) { return h('div', { class: 'persona' }, h('span', { class: 'tx' }, h('b', null, a.nombre), h('small', null, a.mb + ' MB')),
+            h('button', { type: 'button', class: 'btn sec chico', style: 'flex:none', onclick: function () { verArchivo(servidor('verDocumentoVehiculo', TOKEN, { id: a.id })); } }, 'Ver')); })));
+      });
+    }).catch(function (e) { veh.appendChild(h('p', { class: 'muted' }, e.message)); });
+    return [card('Todos los documentos del periodo', P.documentos.length + ' documentos de las últimas ' + PS.semanas + ' semanas. "Foto" abre el formato llenado a mano; "Guía", lo llenado en la app.',
+      chips(tipos, F.tipo, function (v) { F.tipo = v; pintar(); }), campo('Buscar', buscar)), lista,
+      h('p', { class: 'sec-t' }, 'Documentos de los vehículos'), veh];
   }
 
   function psAlertas(P) {
@@ -1192,29 +1617,36 @@ var INSPECCION = [
     return [cont];
   }
 
-  /* ---------- Inspección semanal de herramientas y equipos (jefe) ---------- */
+  /* ---------- Inspección de cuadrilla: SIG-FOR-03, 07, 05 y 06 ---------- */
   function inspeccion() {
-    var I = { resp: {}, obs: '' };
-    var lista = h('div', { style: 'display:flex;flex-direction:column;gap:10px' });
+    var I = { resp: {}, obs: '' }, actual = 0;
+    var tabs = h('div', { class: 'tabs', role: 'tablist' }), cuerpo = h('div', { style: 'display:flex;flex-direction:column;gap:10px' });
+    function completo(f) { return f.items.every(function (it) { return I.resp[f.cod + '|' + it]; }); }
     function pintar() {
-      vaciar(lista);
-      INSPECCION.forEach(function (sec) {
-        lista.appendChild(h('p', { class: 'sec-t', style: 'margin:6px 0 0' }, sec[0]));
-        sec[1].forEach(function (it) { var k = sec[0] + '|' + it; lista.appendChild(h('div', { class: 'item' }, h('span', null, it), seg(['B', 'M', 'NT', 'NA'], { B: 'b', M: 'm', NT: 'nt', NA: 'na' }, I.resp, k, it))); });
+      vaciar(tabs); vaciar(cuerpo);
+      INSPECCION.forEach(function (f, k) {
+        tabs.appendChild(h('button', { type: 'button', role: 'tab', class: actual === k ? 'on' : '', 'aria-selected': actual === k ? 'true' : 'false', onclick: function () { actual = k; pintar(); } },
+          (completo(f) ? '✓ ' : '') + f.titulo.split(' ')[0]));
       });
+      var f = INSPECCION[actual];
+      var marcas = {}; f.opciones.forEach(function (o) { marcas[o] = { B: 'b', SI: 'b', R: 'na', NA: 'na', M: 'm', NO: 'm', NT: 'nt' }[o]; });
+      cuerpo.appendChild(h('p', { class: 'muted' }, f.cod + ' · ' + f.ayuda));
+      cuerpo.appendChild(h('button', { type: 'button', class: 'btn sec', onclick: function () { f.items.forEach(function (it) { I.resp[f.cod + '|' + it] = f.todoBien; }); pintar(); } }, 'Todo conforme'));
+      f.items.forEach(function (it) { cuerpo.appendChild(h('div', { class: 'item' }, h('span', null, it), seg(f.opciones, marcas, I.resp, f.cod + '|' + it, it))); });
+      if (f.foto) cuerpo.appendChild(tomaFoto(I, 'fotoExtintor', { texto: 'Foto del extintor con la placa visible', camara: 'environment' }));
+      if (actual < INSPECCION.length - 1) cuerpo.appendChild(h('button', { type: 'button', class: 'btn sec', onclick: function () { actual++; pintar(); window.scrollTo(0, 0); } }, 'Siguiente: ' + INSPECCION[actual + 1].titulo));
     }
     pintar();
-    var todos = function () { var a = []; INSPECCION.forEach(function (sec) { sec[1].forEach(function (it) { a.push(sec[0] + '|' + it); }); }); return a; };
-    pantalla('Inspección de herramientas y equipos', D.jornada ? D.jornada.trabajo : '', inicio, [
-      card(null, 'B = bueno, M = requiere cambio, NT = no tiene, NA = no aplica. Lo que marques en M o NT se vuelve una observación que hay que levantar con foto.',
-        h('button', { type: 'button', class: 'btn sec', onclick: function () { todos().forEach(function (k) { I.resp[k] = 'B'; }); pintar(); } }, 'Todo en buen estado'), lista,
-        tomaFoto(I, 'foto', { texto: 'Foto de las herramientas y equipos (opcional)', camara: 'environment' }),
-        campo('Observaciones', txa(I, 'obs', { rows: 2 }))),
-      h('p', { class: 'muted' }, 'Se firma con tu firma registrada.'),
+    pantalla('Inspección de herramientas y equipos', D.jornada ? D.jornada.trabajo + (D.jornada.placa ? ' · ' + D.jornada.placa : '') : '', inicio, [
+      card(null, 'Cuatro formatos de ECAT. Lo que marques como malo, no tiene o NO se vuelve una observación que hay que levantar con foto.', tabs, cuerpo),
+      card('Cierre', null, tomaFoto(I, 'foto', { texto: 'Foto general de herramientas y equipos (opcional)', camara: 'environment' }), campo('Observaciones', txa(I, 'obs', { rows: 2 }))),
+      h('p', { class: 'muted' }, 'Se firma con tu firma registrada y se generan los PDF SIG-FOR-03, 07, 05 y 06.'),
       h('button', { type: 'button', class: 'btn', onclick: function () {
-        var falta = todos().filter(function (k) { return !I.resp[k]; })[0];
-        if (falta) { aviso('Falta marcar: ' + falta.split('|')[1], true); return; }
-        accion('Guardando…', servidor('guardarInspeccion', TOKEN, { respuestas: I.resp, obs: I.obs, foto: I.foto }), function (r) {
+        var falta = null;
+        INSPECCION.forEach(function (f, k) { if (!falta) { var it = f.items.filter(function (x) { return !I.resp[f.cod + '|' + x]; })[0]; if (it) falta = [k, f.titulo + ': ' + it]; } });
+        if (falta) { actual = falta[0]; pintar(); aviso('Falta marcar · ' + falta[1], true); return; }
+        if (!I.fotoExtintor) { actual = 3; pintar(); aviso('Falta la foto del extintor con la placa visible.', true); return; }
+        accion('Guardando…', servidor('guardarInspeccion', TOKEN, { respuestas: I.resp, obs: I.obs, foto: I.foto, fotoExtintor: I.fotoExtintor }), function (r) {
           aviso(r.observaciones ? 'Inspección guardada con ' + r.observaciones + ' observación(es) por levantar.' : 'Inspección guardada sin observaciones.'); inicio();
         }).catch(silencio);
       } }, 'Firmar y guardar')
@@ -1315,95 +1747,195 @@ var INSPECCION = [
   }
 
   /* ---------- charla de 5 minutos ---------- */
-  function charla() {
-    var j = D.jornada;
-    var C = { tipo: 'Charla', tema: D.tema.tema, puntos: (D.tema.puntos || []).join('\n') };
-    var temaBox = h('div', { style: 'display:flex;flex-direction:column;gap:8px' });
-    function pintarTema() {
-      vaciar(temaBox);
-      if (C.tema) {
-        temaBox.appendChild(h('b', { style: 'font-size:17px' }, C.tema));
-        if (C.puntos) temaBox.appendChild(h('ul', { style: 'margin:0;padding-left:18px;font-size:14.5px' }, C.puntos.split('\n').filter(String).map(function (p) { return h('li', null, p); })));
-        temaBox.appendChild(h('p', { class: 'muted' }, D.tema.propio ? 'Tema elegido por ti para tu cuadrilla.' : (D.tema.definidoPor ? 'Fijado por ' + D.tema.definidoPor + ' para todas las cuadrillas.' : 'Tema elegido por ti.')));
-      } else temaBox.appendChild(h('p', { class: 'muted', style: 'color:#8A5200;font-weight:600' }, 'SSOMA o Gerencia aún no fijan el tema de hoy. Elige uno.'));
-      temaBox.appendChild(h('details', null, h('summary', { style: 'cursor:pointer;font-weight:600;color:#0B4F9E;min-height:32px' }, 'Cambiar tema para mi cuadrilla'),
-        h('div', { style: 'display:flex;flex-direction:column;gap:6px;margin-top:8px' }, TEMAS.filter(function (t) { return !t.a || t.a === j.area; }).map(function (t) {
-          return h('button', { type: 'button', class: 'opc', onclick: function () {
-            accion('Guardando tema…', servidor('definirTema', TOKEN, { tema: t.t, puntos: t.p.join('\n') }), function (r) { D.tema = r; C.tema = r.tema; C.puntos = r.puntos.join('\n'); pintarTema(); }).catch(silencio);
-          } }, h('span', null, h('b', null, t.t)));
-        }))));
+  // Paso 2 común: foto nítida del formato llenado a mano.
+  function pasoFoto(titulo, ayuda, guardarFn, textoBtn) {
+    var F = {};
+    return [card(titulo, ayuda, tomaFoto(F, 'foto', { texto: 'Tomar foto de la hoja', documento: true })),
+      h('button', { type: 'button', class: 'btn', onclick: function () { if (!F.foto) { aviso('Falta la foto del formato.', true); return; } guardarFn(F); } }, textoBtn)];
+  }
+  function resumenGuia(filas) {
+    return h('div', { class: 'tabla-wrap' }, h('table', { class: 't' }, h('tbody', null, filas.filter(function (f) { return f[1]; }).map(function (f) {
+      return h('tr', null, h('th', { style: 'width:34%;white-space:normal' }, f[0]), h('td', { style: 'white-space:pre-wrap' }, String(f[1])));
+    }))));
+  }
+
+  /* ---------- Charla (SIG-FOR-01): 1) se llena en la app  2) foto del formato a mano ---------- */
+  function charla(editar) {
+    var j = D.jornada, g = (D.guias || {}).CHARLA;
+    if (g && !editar) {
+      var asis = (g.asistentes || []);
+      pantalla('Charla de 5 minutos', j.trabajo, inicio, [
+        h('div', { class: 'card aviso-ok' }, h('b', null, 'Paso 1 listo: datos de la charla'), h('p', { class: 'muted' }, 'Copia estos datos en el formato SIG-FOR-01 de papel. Cada asistente firma a mano.')),
+        card('Guía para el formato SIG-FOR-01', null, resumenGuia([['Tipo', g.tipo], ['Fecha', dmy(g.fecha)], ['N° horas', g.horas], ['Lugar de trabajo', g.lugar], ['N° asistentes', asis.length],
+          ['Capacitador 01', g.capacitador1], ['Capacitador 02', g.capacitador2], ['Tema', g.tema], ['Resumen del tema', g.resumen]]),
+          h('p', { class: 'sec-t', style: 'margin:6px 0 0' }, 'Asistentes'),
+          resumenGuia(asis.map(function (a, k) { return [(k + 1) + '. ' + a.nombre, 'DNI ' + a.dni + ' · ' + a.area]; })),
+          h('button', { type: 'button', class: 'btn sec chico', onclick: function () { charla(true); } }, 'Editar datos')),
+        pasoFoto('Paso 2 · Foto del formato llenado a mano', 'La hoja completa y firmada, con buena luz y sin sombras.', function (F) {
+          accion('Subiendo charla…', servidor('guardarCharla', TOKEN, { foto: F.foto, nitida: !!F.fotoNitida }), function () { aviso('Charla registrada.'); inicio(); }).catch(silencio);
+        }, 'Guardar charla')
+      ].reduce(function (a, b) { return a.concat(b); }, []));
+      return;
     }
-    pintarTema();
-    pantalla('Charla de 5 minutos', j.trabajo, inicio, [
-      h('div', { class: 'card aviso-amb' }, h('p', { class: 'muted', style: 'color:#6B4000' }, 'ON pide por ahora la charla llenada a mano en el formato SIG-FOR-01. Llénala en campo, que todos firmen, y sube aquí la foto nítida de la hoja.')),
-      card('Tema del día', null, temaBox),
+    var C = g ? { tipo: g.tipo, horas: g.horas, lugar: g.lugar, capacitador1: g.capacitador1, capacitador2: g.capacitador2, tema: g.tema, resumen: g.resumen }
+      : { tipo: 'Charla', horas: '5 min', lugar: j.ubicacion || '', capacitador1: YO.nombre, capacitador2: '', tema: D.tema.tema || '', resumen: (D.tema.puntos || []).join('\n') };
+    var temaSel = h('details', null, h('summary', { style: 'cursor:pointer;font-weight:600;color:#0B4F9E;min-height:32px' }, 'Elegir otro tema de la lista'),
+      h('div', { style: 'display:flex;flex-direction:column;gap:6px;margin-top:8px' }, TEMAS.filter(function (t) { return !t.a || t.a === j.area; }).map(function (t) {
+        return h('button', { type: 'button', class: 'opc', onclick: function () { C.tema = t.t; C.resumen = t.p.join('\n'); temaIn.value = C.tema; resIn.value = C.resumen; temaSel.open = false; } }, h('span', null, h('b', null, t.t)));
+      })));
+    var temaIn = inp(C, 'tema'), resIn = txa(C, 'resumen', { rows: 5 });
+    pantalla('Charla de 5 minutos', 'Paso 1 · SIG-FOR-01 · ' + j.trabajo, function () { if (g) charla(); else inicio(); }, [
+      h('div', { class: 'card aviso-amb' }, h('p', { class: 'muted', style: 'color:#6B4000' }, 'Llena la charla aquí: te sirve de guía para el formato SIG-FOR-01 en papel. Después sube la foto de la hoja firmada.')),
       card('Tipo de registro', null, chips(TIPOS_CHARLA, C.tipo, function (v) { C.tipo = v; })),
-      card('Asistentes', 'Los que confirmaron en Mi cuadrilla.', lineaMiembros()),
-      card('Foto del formato firmado', 'La hoja completa, con buena luz y sin sombras.', tomaFoto(C, 'foto', { texto: 'Tomar foto de la hoja', documento: true })),
-      h('button', { type: 'button', class: 'btn', onclick: guardar }, 'Guardar charla')
+      card('Datos', null, h('div', { class: 'dos' }, campo('N° horas', sel(C, 'horas', ['5 min', '10 min', '15 min', '30 min', '1 h', '2 h', '4 h', '8 h'])), campo('Lugar de trabajo', inp(C, 'lugar'))),
+        campo('Capacitador o entrenador 01', inp(C, 'capacitador1')), campo('Capacitador o entrenador 02 (opcional)', inp(C, 'capacitador2'))),
+      card('Tema', D.tema.definidoPor ? 'Tema del día fijado por ' + D.tema.definidoPor + '.' : null, campo('Tema', temaIn), temaSel, campo('Resumen del tema', resIn)),
+      card('Asistentes', 'Salen de Mi cuadrilla (DNI y área se llenan solos).', lineaMiembros()),
+      h('button', { type: 'button', class: 'btn', onclick: function () {
+        if (!C.tema) { aviso('Escribe el tema.', true); return; }
+        if (!C.resumen) { aviso('Escribe el resumen del tema.', true); return; }
+        accion('Guardando…', servidor('guardarGuia', TOKEN, { tipo: 'CHARLA', datos: C }), function (r) { D.guias = D.guias || {}; D.guias.CHARLA = r.datos; charla(); }).catch(silencio);
+      } }, 'Guardar y continuar al paso 2')
     ]);
-    function guardar() {
-      if (!C.tema) { aviso('Elige el tema de la charla.', true); return; }
-      if (!C.foto) { aviso('Falta la foto del formato.', true); return; }
-      accion('Subiendo charla…', servidor('guardarCharla', TOKEN, { tipo: C.tipo, tema: C.tema, foto: C.foto, nitida: !!C.fotoNitida }), function () { aviso('Charla registrada.'); inicio(); }).catch(silencio);
-    }
   }
 
   /* ---------- escenarios y ATS ---------- */
-  function ats() {
-    var j = D.jornada;
-    var A = { area: j.area || 'Planta externa', marcados: {} };
-    var escenarios = D.escenarios.slice();
-    var lista = h('div', { style: 'display:flex;flex-direction:column;gap:8px' });
-    var resumen = h('div');
-    var tabs = h('div', { class: 'tabs', role: 'tablist' });
+  var RIESGOS_ATS = ['Caída a distinto nivel', 'Caída de objetos', 'Caída a nivel', 'Exposición a vibraciones o ruidos', 'Exposición a la radiación solar',
+    'Exposición a explosiones o incendios', 'Exposición a mordeduras de animales domésticos y/o ponzoñosos', 'Atropello / colisión',
+    'Atrapamiento con maquinarias u objetos en movimiento o máquina sin guarda', 'Proyección de material o partículas o desacople fortuito de mangueras y conexiones',
+    'Contacto con herramientas manuales en movimiento o cortantes', 'Exposición a agentes patógenos en aire, suelo o agua',
+    'Sobre-esfuerzos por empujar o tirar objetos o posturas inadecuadas', 'Exposición a niveles bajos / altos de iluminación', 'Contacto con energía o descarga eléctrica', 'Superficies calientes'];
+  var AMBIENTALES_ATS = ['Residuos peligrosos: envases y trapos con productos químicos, pintura en spray, residuos biocontaminados', 'Residuos de aparatos eléctricos y electrónicos (RAEE)',
+    "Residuos no peligrosos (RNP's)", 'Derrames: hidrocarburos, combustible', 'Emisión de gases de combustión por uso de vehículo', 'Consumo de recursos naturales (agua, energía eléctrica, etc.)'];
+  var EPP_ATS = ['Casco con barbiquejo', 'Lentes de seguridad', 'Guantes', 'Calzado de seguridad / dieléctrico', 'Chaleco reflectivo', 'Arnés de cuerpo entero',
+    'Línea de vida con absorbedor', 'Protector auditivo', 'Respirador / mascarilla', 'Bloqueador solar', 'Ropa de trabajo manga larga'];
+  // Sugerencias del ATS según el texto de los escenarios marcados (todo se puede cambiar).
+  var PISTAS_RIESGO = [[/altura|poste|escalera|distinto nivel|torre|techo/i, ['Caída a distinto nivel', 'Caída de objetos']], [/v[ií]a|tr[aá]nsito|veh[ií]c|pista|atropell/i, ['Atropello / colisión']],
+    [/el[eé]ctric|energ[ií]a|tensi[oó]n/i, ['Contacto con energía o descarga eléctrica']], [/sol|radiaci/i, ['Exposición a la radiación solar']],
+    [/cala|zanja|excava|canaliz|buz[oó]n|c[aá]mara/i, ['Caída a nivel', 'Sobre-esfuerzos por empujar o tirar objetos o posturas inadecuadas', 'Contacto con herramientas manuales en movimiento o cortantes']],
+    [/perro|animal|mordedur/i, ['Exposición a mordeduras de animales domésticos y/o ponzoñosos']], [/izaje|gr[uú]a|carga/i, ['Caída de objetos', 'Atrapamiento con maquinarias u objetos en movimiento o máquina sin guarda']],
+    [/fibra|fusi[oó]n|corte|cuchilla/i, ['Contacto con herramientas manuales en movimiento o cortantes', 'Proyección de material o partículas o desacople fortuito de mangueras y conexiones']],
+    [/ruido|taladro|rotomartillo|compactad/i, ['Exposición a vibraciones o ruidos']]];
+
+  /* ---------- ATS (SST-REG-038 de ON): 1) se llena en la app  2) foto del formato a mano ---------- */
+  function ats(editar) {
+    var j = D.jornada, g = (D.guias || {}).ATS;
+    if (g && !editar) {
+      pantalla('ATS', j.trabajo, inicio, [
+        h('div', { class: 'card aviso-ok' }, h('b', null, 'Paso 1 listo: ATS llenado en la app'), h('p', { class: 'muted' }, 'Copia estos datos en el ATS de ON (SST-REG-038) en papel. Cada trabajador firma a mano.')),
+        card('Datos generales', null, resumenGuia([['Fecha', dmy(g.fecha)], ['H. inicio / término', g.hInicio + (g.hTermino ? ' – ' + g.hTermino : '')], ['Descripción del trabajo', g.descripcion],
+          ['Cliente', g.cliente], ['Ubicación', g.ubicacion], ['Responsable de cuadrilla', g.responsable], ['Trabajadores', (g.trabajadores || []).map(function (t) { return t.nombre; }).join('\n')],
+          ['¿Para qué?', [g.para.nueva ? 'Tarea nueva o no rutinaria' : '', g.para.sinEval ? 'No existe evaluación de riesgos o PETS' : '', g.para.otros ? 'Otros: ' + g.para.otros : ''].filter(String).join('\n')]])),
+        card('Pasos, peligros y controles', null, h('div', { class: 'tabla-wrap' }, h('table', { class: 't' }, h('thead', null, h('tr', null, h('th', null, 'N°'), h('th', null, 'Paso'), h('th', null, 'Peligro'), h('th', null, 'Control'))),
+          h('tbody', null, g.pasos.map(function (p, k) { return h('tr', null, h('td', null, String(k + 1)), h('td', { style: 'white-space:normal' }, p.paso), h('td', { style: 'white-space:normal' }, p.peligro), h('td', { style: 'white-space:normal' }, p.control)); }))))),
+        card('Riesgos marcados en SI', null, h('p', null, RIESGOS_ATS.filter(function (r) { return g.riesgos[r] === 'SI'; }).join(' · ') || 'Ninguno'), g.otrosRiesgos ? h('p', { class: 'muted' }, 'Otros: ' + g.otrosRiesgos) : null),
+        card('Aspectos ambientales en SI', null, h('p', null, AMBIENTALES_ATS.filter(function (a) { return g.ambientales[a] === 'SI'; }).join(' · ') || 'Ninguno')),
+        card('EPP', null, h('p', null, g.epp.join(' · ') + (g.guantes ? ' · Guantes: ' + g.guantes : '') + (g.respirador ? ' · Respirador: ' + g.respirador : ''))),
+        card('Emergencias', null, resumenGuia([['¿Puede hacer frente a una emergencia?', g.emergencia.puede + ' · ' + g.emergencia.acciones], ['¿Puede pedir ayuda?', g.emergencia.ayuda + ' · ' + g.emergencia.medios],
+          ['Revisado y aprobado por', g.revisadoPor]])),
+        g.petar && g.petar.length ? h('div', { class: 'card aviso-amb' }, h('b', null, 'Trabajo de alto riesgo: ' + g.petar.join(' y ')), h('p', { class: 'muted' }, 'El PETAR es opcional si SSOMA está con la cuadrilla o en el proyecto.')) : null,
+        h('button', { type: 'button', class: 'btn sec chico', onclick: function () { ats(true); } }, 'Editar ATS')
+      ].concat(pasoFoto('Paso 2 · Foto del ATS llenado a mano', 'El formato SST-REG-038 completo y firmado, con buena luz.', function (F) {
+        accion('Subiendo ATS…', servidor('guardarAts', TOKEN, { foto: F.foto, nitida: !!F.fotoNitida }), function (r) {
+          aviso(r.petar && r.petar.length ? 'ATS registrado. Es trabajo de ' + r.petar.join(' y ') + ': el PETAR es opcional si SSOMA está con la cuadrilla o en el proyecto.' : 'ATS registrado.');
+          inicio();
+        }).catch(silencio);
+      }, 'Guardar ATS')));
+      return;
+    }
+    var ahora = new Date(Date.now() - 5 * 3600000).toISOString().slice(11, 16);
+    var A = g ? JSON.parse(JSON.stringify(g)) : { hInicio: ahora, hTermino: '', descripcion: '', ubicacion: j.ubicacion || '', para: { nueva: false, sinEval: false, otros: '' }, pasos: [],
+      riesgos: {}, otrosRiesgos: '', ambientales: {}, otrosImpactos: '', epp: ['Casco con barbiquejo', 'Lentes de seguridad', 'Guantes', 'Calzado de seguridad / dieléctrico', 'Chaleco reflectivo', 'Bloqueador solar', 'Ropa de trabajo manga larga'],
+      guantes: 'De cuero / anticorte', respirador: '', emergencia: { puede: 'SI', acciones: 'Detener el trabajo, asegurar la zona, dar primeros auxilios con el botiquín del vehículo y avisar al supervisor y a SSOMA.', ayuda: 'SI', medios: 'Celular del jefe de cuadrilla y grupo del área. MAPFRE SI-24: 213-3333 opción 1.' },
+      revisadoPor: D.ssomaNombre || '', escenarios: [] };
+    RIESGOS_ATS.forEach(function (r) { if (!A.riesgos[r]) A.riesgos[r] = 'NO'; });
+    AMBIENTALES_ATS.forEach(function (a) { if (!A.ambientales[a]) A.ambientales[a] = /Emisión de gases|Residuos no peligrosos/.test(a) ? 'SI' : 'NO'; });
+    var marcados = {}; (A.escenarios || []).forEach(function (id) { marcados[id] = true; });
+    var escenarios = D.escenarios.slice(), area = j.area || 'Planta externa';
+    var lista = h('div', { style: 'display:flex;flex-direction:column;gap:8px' }), tabs = h('div', { class: 'tabs', role: 'tablist' });
+    var pasosBox = h('div', { style: 'display:flex;flex-direction:column;gap:10px' }), riesgosBox = h('div'), ambBox = h('div'), eppBox = h('div', { class: 'chips' });
     function pintarTabs() {
       vaciar(tabs);
       AREAS_ESCENARIO.forEach(function (a) {
-        tabs.appendChild(h('button', { type: 'button', role: 'tab', class: A.area === a ? 'on' : '', 'aria-selected': A.area === a ? 'true' : 'false', onclick: function () { A.area = a; pintarTabs(); pintar(); } },
+        tabs.appendChild(h('button', { type: 'button', role: 'tab', class: area === a ? 'on' : '', 'aria-selected': area === a ? 'true' : 'false', onclick: function () { area = a; pintarTabs(); pintarEsc(); } },
           ({ 'Planta externa': 'Planta ext.', 'Obras civiles': 'Obras civ.', 'Inspección & Diseño': 'Insp. & Dis.', 'Comunes': 'Comunes' })[a]));
       });
     }
-    function pintar() {
-      vaciar(lista);
-      escenarios.filter(function (e) { return e.area === A.area; }).forEach(function (e) {
-        var on = !!A.marcados[e.id];
-        lista.appendChild(h('button', { type: 'button', class: 'opc' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: function () { if (on) delete A.marcados[e.id]; else A.marcados[e.id] = true; pintar(); } },
-          h('span', { class: 'caja' }, on ? '✓' : ''), h('span', null, h('b', null, e.titulo), h('small', null, 'Peligro: ' + e.peligro), h('small', null, 'Control: ' + e.control),
-            e.petar ? h('span', { class: 'alto' }, 'Requiere PETAR de ' + e.petar) : null, e.estado === 'propuesto' ? h('span', { class: 'alto' }, 'Nuevo · en revisión de SSOMA') : null)));
-      });
-      var ids = Object.keys(A.marcados), pet = {};
-      escenarios.forEach(function (e) { if (A.marcados[e.id] && e.petar) pet[e.petar] = true; });
-      vaciar(resumen);
-      resumen.appendChild(h('p', { class: 'muted' }, ids.length + ' escenarios marcados' + (Object.keys(pet).length ? ' · requiere PETAR de ' + Object.keys(pet).join(' y ') : '')));
+    function sincronizarPasos() {
+      // cada escenario marcado aporta un paso (paso, peligro, control); los pasos escritos a mano se conservan
+      var porEsc = {}; A.pasos.forEach(function (p) { if (p.esc) porEsc[p.esc] = p; });
+      var manuales = A.pasos.filter(function (p) { return !p.esc; });
+      A.pasos = escenarios.filter(function (e) { return marcados[e.id]; }).map(function (e) { return porEsc[e.id] || { esc: e.id, paso: e.titulo, peligro: e.peligro, control: e.control }; }).concat(manuales);
+      var texto = escenarios.filter(function (e) { return marcados[e.id]; }).map(function (e) { return e.titulo + ' ' + e.peligro; }).join(' ');
+      PISTAS_RIESGO.forEach(function (x) { if (x[0].test(texto)) x[1].forEach(function (r) { A.riesgos[r] = 'SI'; }); });
+      pintarPasos(); pintarRiesgos();
     }
-    var N = { area: A.area };
-    var nuevo = h('details', null, h('summary', { style: 'cursor:pointer;font-weight:600;color:#0B4F9E;min-height:32px' }, '+ Agregar un escenario que no está en la lista'),
-      h('div', { style: 'display:flex;flex-direction:column;gap:8px;margin-top:8px' },
-        campo('Área', sel(N, 'area', AREAS_ESCENARIO)),
+    function pintarEsc() {
+      vaciar(lista);
+      escenarios.filter(function (e) { return e.area === area; }).forEach(function (e) {
+        var on = !!marcados[e.id];
+        lista.appendChild(h('button', { type: 'button', class: 'opc' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: function () { if (on) delete marcados[e.id]; else marcados[e.id] = true; pintarEsc(); sincronizarPasos(); } },
+          h('span', { class: 'caja' }, on ? '✓' : ''), h('span', null, h('b', null, e.titulo), h('small', null, 'Peligro: ' + e.peligro), e.petar ? h('span', { class: 'alto' }, 'Requiere PETAR de ' + e.petar) : null)));
+      });
+    }
+    function pintarPasos() {
+      vaciar(pasosBox);
+      if (!A.pasos.length) pasosBox.appendChild(h('p', { class: 'muted' }, 'Marca escenarios arriba o agrega los pasos a mano.'));
+      A.pasos.forEach(function (p, k) {
+        pasosBox.appendChild(h('div', { class: 'card', style: 'padding:10px 12px;gap:6px' }, h('div', { class: 'fila', style: 'justify-content:space-between;align-items:center' }, h('b', null, 'Paso ' + (k + 1)),
+          h('button', { type: 'button', class: 'btn sec chico', style: 'flex:none', onclick: function () { A.pasos.splice(k, 1); pintarPasos(); } }, 'Quitar')),
+          campo('Paso de trabajo', inp(p, 'paso')), campo('Peligro / aspecto', inp(p, 'peligro')), campo('Medida de control', inp(p, 'control'))));
+      });
+      if (A.pasos.length < 15) pasosBox.appendChild(h('button', { type: 'button', class: 'btn sec chico', onclick: function () { A.pasos.push({ paso: '', peligro: '', control: '' }); pintarPasos(); } }, '+ Agregar paso'));
+    }
+    function pintarRiesgos() {
+      vaciar(riesgosBox);
+      RIESGOS_ATS.forEach(function (r) { riesgosBox.appendChild(h('div', { class: 'item' }, h('span', null, r), seg(['SI', 'NO'], { SI: 'm', NO: 'b' }, A.riesgos, r, r))); });
+    }
+    function pintarAmb() { vaciar(ambBox); AMBIENTALES_ATS.forEach(function (a) { ambBox.appendChild(h('div', { class: 'item' }, h('span', null, a), seg(['SI', 'NO'], { SI: 'm', NO: 'b' }, A.ambientales, a, a))); }); }
+    function pintarEpp() {
+      vaciar(eppBox);
+      EPP_ATS.forEach(function (e) { var on = A.epp.indexOf(e) >= 0; eppBox.appendChild(h('button', { type: 'button', class: on ? 'on' : '', onclick: function () { if (on) A.epp.splice(A.epp.indexOf(e), 1); else A.epp.push(e); pintarEpp(); } }, e)); });
+    }
+    pintarTabs(); pintarEsc(); pintarPasos(); pintarRiesgos(); pintarAmb(); pintarEpp();
+    var N = { area: area };
+    var nuevoEsc = h('details', null, h('summary', { style: 'cursor:pointer;font-weight:600;color:#0B4F9E;min-height:32px' }, '+ Agregar un escenario que no está en la lista'),
+      h('div', { style: 'display:flex;flex-direction:column;gap:8px;margin-top:8px' }, campo('Área', sel(N, 'area', AREAS_ESCENARIO)),
         campo('¿Qué encontraste?', inp(N, 'titulo')), campo('Peligro / riesgo', inp(N, 'peligro')), campo('Control', inp(N, 'control')),
         h('button', { type: 'button', class: 'btn sec', onclick: function () {
           accion('Agregando…', servidor('proponerEscenario', TOKEN, N), function (e) {
-            escenarios.push(e); A.marcados[e.id] = true; A.area = e.area; N.titulo = N.peligro = N.control = ''; pintarTabs(); pintar(); aviso('Agregado a tu ATS. SSOMA lo revisará para el catálogo.');
+            escenarios.push(e); D.escenarios.push(e); marcados[e.id] = true; area = e.area; N.titulo = N.peligro = N.control = ''; nuevoEsc.open = false;
+            pintarTabs(); pintarEsc(); sincronizarPasos(); aviso('Agregado a tu ATS. SSOMA lo revisará para el catálogo.');
           }).catch(silencio);
         } }, 'Agregar a mi ATS')));
-    pintarTabs(); pintar();
-    pantalla('Escenarios y ATS', j.trabajo, inicio, [
-      h('div', { class: 'card aviso-amb' }, h('p', { class: 'muted', style: 'color:#6B4000' }, 'ON pide por ahora el ATS (SST-REG-038) llenado a mano. Marca aquí lo que encuentras en el sitio, llena el formato en papel con la cuadrilla y sube la foto nítida.')),
-      card('¿Qué encuentras hoy en el sitio?', 'Marca todos los escenarios que apliquen, de cualquier área.', tabs, lista, nuevo),
-      card('Foto del ATS firmado', null, resumen, tomaFoto(A, 'foto', { texto: 'Tomar foto del ATS', documento: true })),
-      h('button', { type: 'button', class: 'btn', onclick: guardar }, 'Guardar ATS')
+    var paraBox = h('div', { style: 'display:flex;flex-direction:column;gap:6px' },
+      h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: A.para.nueva, onchange: function (ev) { A.para.nueva = ev.target.checked; } }), h('span', null, 'La tarea (o lugar) es nueva o no rutinaria')),
+      h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: A.para.sinEval, onchange: function (ev) { A.para.sinEval = ev.target.checked; } }), h('span', null, 'No existe evaluación de riesgos o procedimiento estándar')),
+      campo('Otros (especificar)', inp(A.para, 'otros')));
+    pantalla('ATS', 'Paso 1 · SST-REG-038 · ' + j.trabajo, function () { if (g) ats(); else inicio(); }, [
+      h('div', { class: 'card aviso-amb' }, h('p', { class: 'muted', style: 'color:#6B4000' }, 'Llena el ATS aquí con la estructura del formato de ON. Te sirve de guía para el formato en papel; después sube la foto del ATS firmado.')),
+      card('Datos generales', 'Empresa, cliente, fecha y responsable se llenan solos.', h('div', { class: 'dos' }, campo('Hora de inicio', inp(A, 'hInicio', { type: 'time' })), campo('Hora de término', inp(A, 'hTermino', { type: 'time' }))),
+        campo('Descripción del trabajo', txa(A, 'descripcion', { rows: 2, placeholder: 'Ej.: tendido de cable de fibra óptica aéreo en postes' })), campo('Ubicación', inp(A, 'ubicacion'))),
+      card('¿Para qué estoy usando el ATS?', null, paraBox),
+      card('¿Qué encuentras hoy en el sitio?', 'Cada escenario marcado agrega su paso, peligro y control (puedes editarlos abajo).', tabs, lista, nuevoEsc),
+      card('Pasos de trabajo, peligros y medidas de control', null, pasosBox),
+      card('¿Qué riesgos podrías enfrentar?', 'Marcados en SI según los escenarios; revisa cada uno.', riesgosBox, campo('Otros riesgos', inp(A, 'otrosRiesgos'))),
+      card('¿Qué aspectos ambientales puedes generar?', 'Si marcas SI, aplica su control en el formato.', ambBox, campo('Otros impactos', inp(A, 'otrosImpactos'))),
+      card('¿Qué EPP necesitas?', null, eppBox, h('div', { class: 'dos' }, campo('Tipo de guantes', inp(A, 'guantes')), campo('Tipo de respirador', inp(A, 'respirador')))),
+      card('Respuesta ante emergencias', 'MAPFRE SI-24: 213-3333 opción 1 (Lima) · 0801-1-1133 (provincias)',
+        h('div', { class: 'item' }, h('span', null, '¿Puedes hacer frente a una emergencia?'), seg(['SI', 'NO'], { SI: 'b', NO: 'm' }, A.emergencia, 'puede', 'emergencia')), campo('Acciones a tomar', txa(A.emergencia, 'acciones', { rows: 2 })),
+        h('div', { class: 'item' }, h('span', null, '¿Puedes pedir ayuda si te lastimas?'), seg(['SI', 'NO'], { SI: 'b', NO: 'm' }, A.emergencia, 'ayuda', 'ayuda')), campo('Medios de comunicación', txa(A.emergencia, 'medios', { rows: 2 }))),
+      card('Firmas', 'Elaborado por: ' + YO.nombre + ' (jefe de cuadrilla). Los trabajadores salen de Mi cuadrilla.', campo('Revisado y aprobado por', inp(A, 'revisadoPor'))),
+      h('button', { type: 'button', class: 'btn', onclick: function () {
+        A.escenarios = Object.keys(marcados);
+        var pasos = A.pasos.filter(function (p) { return p.paso; });
+        if (!pasos.length) { aviso('Agrega al menos un paso de trabajo.', true); return; }
+        var malo = pasos.filter(function (p) { return !p.peligro || !p.control; })[0];
+        if (malo) { aviso('Completa el peligro y el control del paso "' + malo.paso + '".', true); return; }
+        if (!A.hInicio) { aviso('Indica la hora de inicio.', true); return; }
+        accion('Guardando…', servidor('guardarGuia', TOKEN, { tipo: 'ATS', datos: A }), function (r) { D.guias = D.guias || {}; D.guias.ATS = r.datos; ats(); }).catch(silencio);
+      } }, 'Guardar y continuar al paso 2')
     ]);
-    function guardar() {
-      var ids = Object.keys(A.marcados);
-      if (!ids.length) { aviso('Marca al menos un escenario.', true); return; }
-      if (!A.foto) { aviso('Falta la foto del ATS.', true); return; }
-      accion('Subiendo ATS…', servidor('guardarAts', TOKEN, { escenarios: ids, foto: A.foto, nitida: !!A.fotoNitida }), function (r) {
-        aviso('ATS registrado.');
-        if (r.petar && r.petar.length) recargar(function () { petar(r.petar[0]); }).catch(function () { inicio(); });
-        else inicio();
-      }).catch(silencio);
-    }
   }
 
   /* ---------- PETAR ---------- */
@@ -1416,6 +1948,15 @@ var INSPECCION = [
       var D2 = def(); vaciar(cuerpo);
       P.resp = {}; P.notas = {}; P.epp = {}; D2.eppDef.forEach(function (i) { P.epp[D2.epp[i]] = true; });
       var estado = (D.petars || []).filter(function (p) { return p.tipo === P.tipo; })[0];
+      if (estado && estado.estado === 'autorizado') {
+        cuerpo.appendChild(h('div', { class: 'card aviso-ok' }, h('b', null, 'PETAR de ' + estado.tipo + ': AUTORIZADO'), h('p', { class: 'muted' }, 'Por ' + estado.resueltoPor + (estado.comentario ? ': ' + estado.comentario : '') +
+          '. Usa lo que llenaste aquí como guía para el PETAR en papel.')));
+        if (estado.foto) { cuerpo.appendChild(card('Foto del PETAR manual', null, h('p', null, 'Ya subiste la foto del PETAR llenado a mano.'))); return; }
+        pasoFoto('Foto del PETAR llenado a mano', 'Obligatoria: el PETAR en papel completo y firmado.', function (F) {
+          accion('Subiendo PETAR…', servidor('subirFotoPetar', TOKEN, { tipo: P.tipo, foto: F.foto, nitida: !!F.fotoNitida }), function () { aviso('PETAR completo.'); inicio(); }).catch(silencio);
+        }, 'Guardar foto del PETAR').forEach(function (x) { cuerpo.appendChild(x); });
+        return;
+      }
       if (estado) cuerpo.appendChild(h('div', { class: 'card ' + (estado.estado === 'autorizado' ? 'aviso-ok' : estado.estado === 'rechazado' ? 'aviso-mal' : 'aviso-amb') },
         h('b', null, 'PETAR de ' + estado.tipo + ': ' + estado.estado.toUpperCase()), h('p', { class: 'muted' }, estado.resueltoPor ? 'Por ' + estado.resueltoPor + (estado.comentario ? ': ' + estado.comentario : '') : 'Esperando autorización de SSOMA o del Gerente General.'),
         h('button', { type: 'button', class: 'btn sec chico', onclick: function () { recargar(function () { petar(P.tipo); }).catch(function (e) { aviso(e.message, true); }); } }, 'Actualizar estado')));
@@ -1430,7 +1971,7 @@ var INSPECCION = [
         var b = h('button', { type: 'button', class: P.epp[e] ? 'on' : '', onclick: function () { P.epp[e] = !P.epp[e]; b.className = P.epp[e] ? 'on' : ''; } }, e); return b;
       }))));
       cuerpo.appendChild(card('Personal', 'Los que confirmaron en Mi cuadrilla.', lineaMiembros()));
-      cuerpo.appendChild(card('Foto (opcional)', 'Si llenaste también el PETAR en papel, sube su foto.', tomaFoto(P, 'foto', { texto: 'Foto del PETAR en papel', documento: true })));
+      cuerpo.appendChild(h('div', { class: 'card aviso-amb' }, h('p', { class: 'muted', style: 'color:#6B4000' }, 'Llena el PETAR aquí como guía. Cuando SSOMA lo autorice, llena el PETAR en papel y sube su foto.')));
       cuerpo.appendChild(h('button', { type: 'button', class: 'btn', onclick: solicitar }, estado ? 'Volver a solicitar autorización' : 'Solicitar autorización'));
     }
     pintar();
@@ -1504,6 +2045,7 @@ var INSPECCION = [
         var v = vig.filter(function (x) { return x.tipo === t; })[0];
         return filaVigencia(t, V.placa, v, pintar);
       }), YO.licencia ? filaVigencia('Licencia de conducir', YO.dni, D.vigencias.filter(function (x) { return x.tipo === 'Licencia de conducir' && x.ref === YO.dni; })[0], pintar) : null));
+      if (!esInvitado()) cuerpo.appendChild(docsVehiculo(V.placa));
     }
     pintar();
     pantalla('Check list vehicular', 'SIG-FOR-09 · ' + YO.nombre, inicio, [
@@ -1520,7 +2062,7 @@ var INSPECCION = [
   }
   function filaVigencia(tipo, ref, v, luego) {
     var U = { vence: v && v.vence || '' };
-    var estado = !v || !v.vence ? ['Sin fecha', 't-pen'] : v.dias < 0 ? ['Vencido', 't-mal'] : v.dias <= 30 ? ['Vence ' + dmy(v.vence), 't-pen'] : ['Vence ' + dmy(v.vence), 't-ok'];
+    var estado = v && !v.vence && v.detalle === 'No vence' ? ['No vence', 't-ok'] : !v || !v.vence ? ['Sin fecha', 't-pen'] : v.dias < 0 ? ['Vencido ' + dmy(v.vence), 't-mal'] : v.dias <= 30 ? ['Vence ' + dmy(v.vence), 't-pen'] : ['Vence ' + dmy(v.vence), 't-ok'];
     var form = h('div', { hidden: true, style: 'display:flex;flex-direction:column;gap:8px;margin-top:6px' },
       campo('Nueva fecha de vencimiento', inp(U, 'vence', { type: 'date' })), tomaFoto(U, 'foto', { texto: 'Foto del documento', documento: true }),
       h('button', { type: 'button', class: 'btn sec chico', onclick: function () {
@@ -1529,6 +2071,25 @@ var INSPECCION = [
       } }, 'Guardar'));
     return h('div', { style: 'padding:8px 0;border-top:1px solid #EDF0F5' }, h('div', { class: 'fila' }, h('span', { style: 'flex:1;font-size:14.5px' }, tipo), h('span', { class: 'tag ' + estado[1] }, estado[0]),
       h('button', { type: 'button', class: 'btn sec chico', style: 'flex:none', onclick: function () { form.hidden = !form.hidden; } }, 'Actualizar')), form);
+  }
+
+  // Documentos del vehículo guardados en Drive (ECAT OPERACIONES › Vehículos › PLACA), para mostrarlos en campo.
+  var DOCS_VEH = null;
+  function docsVehiculo(placa) {
+    var box = h('div', { style: 'display:flex;flex-direction:column;gap:6px' });
+    function pintar() {
+      vaciar(box);
+      var v = (DOCS_VEH || []).filter(function (x) { return x.placa === placa; })[0];
+      if (!v) { box.appendChild(h('p', { class: 'muted' }, 'Cargando…')); return; }
+      if (!v.archivos.length) box.appendChild(h('p', { class: 'muted' }, 'Aún no hay archivos en Drive › ECAT OPERACIONES › Vehículos › ' + placa + '.'));
+      v.archivos.forEach(function (a) {
+        box.appendChild(h('div', { class: 'persona' }, h('span', { class: 'tx' }, h('b', null, a.nombre), h('small', null, a.mb + ' MB · ' + dmy(a.fecha))),
+          h('button', { type: 'button', class: 'btn sec chico', style: 'flex:none', onclick: function () { verArchivo(servidor('verDocumentoVehiculo', TOKEN, { id: a.id })); } }, 'Ver')));
+      });
+    }
+    if (DOCS_VEH) pintar(); else servidor('documentosVehiculos', TOKEN).then(function (r) { DOCS_VEH = r; pintar(); }).catch(function (e) { vaciar(box); box.appendChild(h('p', { class: 'muted' }, e.message)); });
+    pintar();
+    return card('Documentos de ' + placa, 'SOAT, revisión técnica, tarjeta de propiedad y certificados para mostrar en campo.', box);
   }
 
   /* ---------- accidentes e incidentes ---------- */
@@ -1604,7 +2165,8 @@ var INSPECCION = [
       return card((x.accion === 'ver' ? 'VER · ' : 'DESCARGAR · ') + x.documento, x.nombre + ' · ' + x.perfil + ' · ' + x.fecha,
         h('div', { class: 'fila' }, h('button', { type: 'button', class: 'btn verde', onclick: function () { res(true); } }, 'Autorizar'), h('button', { type: 'button', class: 'btn sec', onclick: function () { res(false); } }, 'No autorizar')));
     }));
-    if (P.pendientes && P.pendientes.length) it.push(h('p', { class: 'sec-t' }, 'Personal por validar (' + P.pendientes.length + ')'), P.pendientes.map(tarjetaValidar));
+    if (P.pendientes && P.pendientes.length) it.push(h('p', { class: 'sec-t', id: 'tituloValidar' }, 'Personal por validar (' + P.pendientes.length + ')'),
+      P.pendientes.map(function (u) { var c = tarjetaValidar(u); c.setAttribute('data-validar', u.dni); return c; }));
     if (P.petar.length) it.push(h('p', { class: 'sec-t' }, 'PETAR por autorizar'), P.petar.map(function (p) {
       var R = { comentario: '' };
       return card('PETAR de ' + p.tipo + ' · ' + p.solicitante, p.trabajo + ' · Personal: ' + p.personal.join(', '),
@@ -1686,7 +2248,15 @@ var INSPECCION = [
       campo('Rol en la app', sel(V, 'rol', ROLES_ASIGNABLES.map(function (r) { return [r, ROL_NOMBRE[r]]; }))),
       h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: V.chofer, onchange: function (ev) { V.chofer = ev.target.checked; } }), h('span', null, 'Maneja vehículos (llena el check list vehicular)' + (u.licencia ? ' · licencia ' + u.licencia : ''))),
       h('div', { class: 'fila' }, h('button', { type: 'button', class: 'btn verde', onclick: function () { val(true); } }, 'Validar'), h('button', { type: 'button', class: 'btn sec', onclick: function () { val(false); } }, 'Rechazar')));
-    function val(ok) { accion('Guardando…', servidor('validarUsuario', TOKEN, { dni: u.dni, ok: ok, area: V.area, puesto: V.puesto, rol: V.rol, chofer: V.chofer }), function () { aviso(ok ? 'Usuario validado.' : 'Registro rechazado.'); panelG(); }).catch(silencio); }
+    function val(ok) {
+      if (ok && (!V.area || !V.puesto || !V.rol)) { aviso('Elige área, puesto y rol antes de validar.', true); return; }
+      accion('Guardando…', servidor('validarUsuario', TOKEN, { dni: u.dni, ok: ok, area: V.area, puesto: V.puesto, rol: V.rol, chofer: V.chofer }), function () {
+        aviso(ok ? u.nombre + ' validado: ya puede ingresar.' : 'Registro rechazado.');
+        c.remove();   // sin recargar todo el panel
+        var quedan = document.querySelectorAll('[data-validar]').length, tit = document.getElementById('tituloValidar');
+        if (tit) { if (quedan) tit.textContent = 'Personal por validar (' + quedan + ')'; else tit.remove(); }
+      }).catch(silencio);
+    }
     return c;
   }
   function seccionSctr(P) {
@@ -1757,13 +2327,19 @@ var INSPECCION = [
     return card(null, 'Toca un usuario para cambiar su rol, área o estado, o reiniciar su clave.', campo('Buscar', buscar), lista);
   }
 
+  if (window.__gas) window.__ecatPrueba = { yo: function () { return YO; }, usaFb: usaFb, local: datosLocal, fuente: function () { return D && D.fuente; } };   // solo en pruebas
+
   /* ---------- arranque ---------- */
   if (!window.ECAT_API && (!window.google || !google.script)) { pantalla('ECAT OPERACIONES', null, null, card('Abre la app desde su enlace', 'Esta página funciona dentro de Google Apps Script.')); return; }
   if (TOKEN) {
+    var yoGuardado = leer('ecat_yo_v2', null);
+    var rapido = yoGuardado && ECATFB.listoPara(yoGuardado.dni) && ECATFB.tieneCopia(yoGuardado.dni);
+    if (rapido) { YO = yoGuardado; inicio(); }   // con Firebase: pantalla al instante, la sesión se confirma detrás
     servidor('inicio', TOKEN).then(function (r) {
-      if (!r || !r.yo) { TOKEN = ''; guardarLocal('ecat_token_v2', ''); ingreso(); return; }
-      YO = r.yo; inicio();
-    }).catch(function () { inicio(); });
+      if (!r || !r.yo) { TOKEN = ''; YO = null; ECATFB.salir(); guardarLocal('ecat_token_v2', ''); ingreso(); return; }
+      YO = r.yo; guardarLocal('ecat_yo_v2', YO);
+      if (!rapido) inicio();
+    }).catch(function () { if (!rapido) inicio(); });
   } else ingreso();
 })();
 
